@@ -33,7 +33,7 @@ const LoginPage = () => {
             setLoading(true);
 
             // 生成支付宝登录二维码URL
-            const alipayUrl = `https://openauth.alipay.com/oauth2/publicAppAuthorize.htm?app_id=2021005190675084&scope=auth_user&redirect_uri=https://gongkao.me/alipay-login-callback&uuid=${uuid}`;
+            const alipayUrl = `https://openauth.alipay.com/oauth2/publicAppAuthorize.htm?app_id=2021005190675084&scope=auth_user&redirect_uri=https://gongkao.me/callback&uuid=${uuid}`;
             console.log(alipayUrl);
             setQrCodeValue(alipayUrl);
 
@@ -87,7 +87,7 @@ const LoginPage = () => {
                 clearInterval(interval);
                 // 登录成功后的跳转逻辑
                 setTimeout(() => {
-                    window.location.href = "/announcement";
+                    router.push("/announcement");
                 }, 1000);
             }
         }, 1000);

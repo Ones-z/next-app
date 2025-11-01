@@ -8,8 +8,10 @@ import jobService from "@/service/jobService";
 import type {Job} from "@/types/entity";
 import {getUserInfoSync} from "@/store/userStore";
 import {ToastProvider, addToast} from "@heroui/toast";
+import { useRouter } from 'next/router';
 
 export default function ComparePage() {
+    const router = useRouter();
     const [jobs, setJobs] = useState<Job[]>([]);
     const [selectedJobs, setSelectedJobs] = useState<Job[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
@@ -434,7 +436,7 @@ export default function ComparePage() {
                     <Button
                         variant="bordered"
                         className="border-gray-600 text-gray-300 hover:border-cyan-500 hover:text-cyan-400"
-                        onPress={()=>window.location.href='/announcement'}
+                        onPress={()=>router.push('/announcement')}
                     >
                         添加更多职位
                     </Button>

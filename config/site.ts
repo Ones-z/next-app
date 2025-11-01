@@ -32,7 +32,7 @@ export const siteConfig = {
     navMenuItems: [
         {
             label: "会员中心",
-            href: "/membership",
+            href: "/pricing",
         },
         {
             label: "登录",
@@ -52,8 +52,24 @@ export const siteConfig = {
         },
         {
             label: "授权",
-            href: "/auth",
-        }
+            href: "/callback",
+        },
+        {
+            label: "考试公告",
+            href: "/announcement",
+        },
+        {
+            label: "AI分析工具",
+            href: "/tools",
+        },
+        {
+            label: "帮助中心",
+            href: "/help",
+        },
+        {
+            label: "关于我们",
+            href: "/about",
+        },
     ],
     links: {
         github: "https://github.com/heroui-inc/heroui",

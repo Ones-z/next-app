@@ -13,15 +13,16 @@ import jobService from "@/service/jobService";
 import {addToast, ToastProvider} from "@heroui/toast";
 import {Modal, ModalContent, ModalHeader, ModalBody, ModalFooter} from "@heroui/modal";
 import {Tooltip} from "@heroui/tooltip";
+import { useRouter } from 'next/router';
 import {JobIcon} from "@/components/icons";
 
 const JobPage = () => {
     const [nameFilter, setNameFilter] = useState('');
-    const [educationFilter, setEducationFilter] = useState(undefined);
-    const [degreeFilter, setDegreeFilter] = useState(undefined);
+    const [educationFilter, setEducationFilter] = useState<string|undefined>(undefined);
+    const [degreeFilter, setDegreeFilter] = useState<string|undefined>(undefined);
     const [employmentStatusFilter, setEmploymentStatusFilter] = useState('');
-    const [workExperienceFilter, setWorkExperienceFilter] = useState('');
-    const [politicalStatusFilter, setPoliticalStatusFilter] = useState(undefined);
+    const [workExperienceFilter, setWorkExperienceFilter] = useState<string|undefined>(undefined);
+    const [politicalStatusFilter, setPoliticalStatusFilter] = useState<string|undefined>(undefined);
     const [grassrootsExperienceFilter, setGrassrootsExperienceFilter] = useState('');
     const [professionalInterviewFilter, setProfessionalInterviewFilter] = useState('');
     const [recruitmentCountFilter, setRecruitmentCountFilter] = useState('');
@@ -35,6 +36,11 @@ const JobPage = () => {
     const [current, setCurrent] = useState(1);
     const [showLoginModal, setShowLoginModal] = useState(false);
     const [showProfileModal, setShowProfileModal] = useState(false);
+
+    const jump = async(href:string)=>{
+        const router = useRouter();
+        await router.push(href);
+    }
 
 
     const getQueryParams = () => {
@@ -213,12 +219,12 @@ const JobPage = () => {
     };
     const handleCompleteProfile = () => {
         setShowProfileModal(false);
-        window.location.href = "/profile";
+        jump("/profile");
     };
 
     const handleLogin = () => {
         setShowLoginModal(false);
-        window.location.href = "/login";
+        jump("/login");
     };
 
     useEffect(() => {
@@ -753,7 +759,7 @@ const JobPage = () => {
                                         <Button
                                             className="flex-1 bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl"
                                             radius="none"
-                                            onPress={() => window.location.href = `/job-detail?id=${job.id}`}
+                                            onPress={() => jump(`/job-detail?id=${job.id}`)}
                                         >
                                             查看详情
                                         </Button>
@@ -851,7 +857,7 @@ const JobPage = () => {
                                     radius="none"
                                     onPress={() => {
                                         onClose();
-                                        window.location.href = "/login";
+                                        jump("/login");
                                     }}
                                 >
                                     立即登录
@@ -933,7 +939,7 @@ const JobPage = () => {
                                     radius="none"
                                     onPress={() => {
                                         onClose();
-                                        window.location.href = "/profile";
+                                        jump('/profile');
                                     }}
                                 >
                                     去完善资料

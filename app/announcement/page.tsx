@@ -11,17 +11,18 @@ import {Listbox, ListboxItem} from "@heroui/listbox";
 import {CollectIcon, CompareIcon} from "@/components/icons";
 import {Image} from "@heroui/image";
 import {getUserInfoSync} from "@/store/userStore";
-import {Toast} from "@heroui/toast";
 import type {Recruitment} from "@/types/entity";
 import userService from "@/service/userService";
+import { useRouter } from 'next/router';
 
 const Page = () => {
+    const router = useRouter();
     const [loading, setLoading] = useState(false);
     const [announcements, setAnnouncements] = useState<Recruitment[]>([]);
     const [membershipLevel, setMembershipLevel] = useState(0);
     const [nameFilter, setNameFilter] = useState('');
     const [provinceFilter, setProvinceFilter] = useState('');
-    const [categoryFilter, setCategoryFilter] = useState(undefined);
+    const [categoryFilter, setCategoryFilter] = useState<string|undefined>(undefined);
     const [provinces, setProvinces] = useState('');
     const [yearFilter, setYearFilter] = useState('');
     const [pageSize, setPageSize] = useState(10);
@@ -38,7 +39,7 @@ const Page = () => {
         }
     };
     const handleWatchJobs = async (id: number) => {
-        window.location.href = `/job?id=${id}`
+        router.push(`/job?id=${id}`);
     };
     const handleSearch = async (
         filters: {
@@ -225,7 +226,7 @@ const Page = () => {
                                 radius="lg"
                                 size="sm"
                                 variant="flat"
-                                onPress={() => window.location.href = '/collect'}
+                                onPress={() => router.push("/collect")}
                             >
                                 点击收藏
                             </Button>
@@ -249,7 +250,7 @@ const Page = () => {
                                 radius="lg"
                                 size="sm"
                                 variant="flat"
-                                onPress={() => window.location.href = '/compare'}
+                                onPress={() => router.push("/compare")}
                             >
                                 点击添加
                             </Button>
@@ -284,7 +285,7 @@ const Page = () => {
                                 radius="lg"
                                 size="sm"
                                 variant="flat"
-                                onPress={() => window.location.href = '/regions'}
+                                onPress={() => router.push("/compare")}
                             >
                                 此处应该是个图片
                             </Button>

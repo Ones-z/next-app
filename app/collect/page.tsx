@@ -8,6 +8,7 @@ import type {Job} from "@/types/entity";
 import {getUserInfoSync} from "@/store/userStore";
 import {addToast, ToastProvider} from "@heroui/toast";
 import {Chip} from "@heroui/chip";
+import {router} from "next/client";
 
 export default function CollectPage() {
     const [loading, setLoading] = useState(false);
@@ -224,7 +225,7 @@ export default function CollectPage() {
                                                 <Button
                                                     size="sm"
                                                     className="bg-gradient-to-r from-gray-600 to-gray-700 hover:from-gray-500 hover:to-gray-600 text-white"
-                                                    onPress={() => window.location.href = `/job-detail?id=${job.id}`}
+                                                    onPress={() => router.push(`/job-detail?id=${job.id}`)}
                                                 >
                                                     查看详情
                                                 </Button>
@@ -252,7 +253,7 @@ export default function CollectPage() {
                                 <p className="text-gray-400 mb-6">您还没有收藏任何职位</p>
                                 <Button
                                     className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500"
-                                    onPress={() => window.location.href = '/jobs'}
+                                    onPress={() => router.push('/announcement')}
                                 >
                                     浏览职位
                                 </Button>
