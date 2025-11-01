@@ -12,9 +12,10 @@ import {Job} from '@/types/entity';
 import jobService from '@/service/jobService';
 import {getUserInfoSync} from '@/store/userStore';
 import {Icon} from '@iconify/react';
+import {Modal, ModalBody, ModalContent, ModalFooter, ModalHeader} from "@heroui/modal";
 
 const JobDetailPage = () => {
-    const router = useRouter();
+    const Router = useRouter();
     const searchParams = useSearchParams();
     const jobId = searchParams.get('id');
 
@@ -23,6 +24,7 @@ const JobDetailPage = () => {
     const [error, setError] = useState<string | null>(null);
     const [isCollected, setIsCollected] = useState(false);
     const [isCompared, setIsCompared] = useState(false);
+    const [showLoginModal, setShowLoginModal] = useState(false);
 
     const userInfo = getUserInfoSync();
 
@@ -113,7 +115,7 @@ const JobDetailPage = () => {
 
     if (loading) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-900">
+            <div className="min-h-screen flex items-center justify-center bg-black">
                 <Spinner size="lg" color="primary"/>
             </div>
         );
@@ -121,7 +123,7 @@ const JobDetailPage = () => {
 
     if (error || !job) {
         return (
-            <div className="min-h-screen flex items-center justify-center bg-gray-900">
+            <div className="min-h-screen flex items-center justify-center bg-black">
                 <div className="text-center p-8 bg-gray-800 rounded-xl max-w-md">
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" className="text-red-500 mx-auto mb-4">
                         <path fill="#fff"
@@ -132,7 +134,7 @@ const JobDetailPage = () => {
                     <p className="text-gray-400 mb-6">{error || '无法获取职位详情'}</p>
                     <Button
                         color="primary"
-                        onClick={() => router.back()}
+                        onPress={() => Router.back()}
                         className="bg-gradient-to-r from-cyan-600 to-purple-600"
                     >
                         返回上一页
@@ -142,16 +144,34 @@ const JobDetailPage = () => {
         );
     }
 
+    const handleShare = async () => {
+        if (!userInfo.open_id) {
+            addToast({
+                title: '提示',
+                description: '请先完成登录',
+            })
+            setShowLoginModal(true); // 打开登录弹窗
+            return;
+        }
+        const url = `${window.location.origin}/job-detail?id=${jobId}`;
+        // 使用 Clipboard API 复制链接到剪贴板
+        await navigator.clipboard.writeText(url);
+        addToast({
+            title: '提示',
+            description: '分享链接已复制到剪贴板',
+        })
+    };
+
     return (
-        <div className="min-h-screen bg-gray-900 text-gray-100">
+        <div className="min-h-screen bg-black text-gray-100 -mt-6">
             <ToastProvider placement="top-center"/>
-            <div className="max-w-4xl mx-auto px-4 py-8">
+            <div className="max-w-5xl mx-auto px-4 py-8 pb-24 md:pb-8">
                 {/* 头部导航 */}
                 <div className="flex items-center mb-6">
                     <Button
                         isIconOnly
                         variant="light"
-                        onPress={() => router.back()}
+                        onPress={() => Router.back()}
                         className="mr-4"
                     >
                         <Icon icon="mdi:arrow-left" width="24" height="24"/>
@@ -224,6 +244,15 @@ const JobDetailPage = () => {
                                 <Icon icon={isCompared ? "mdi:compare" : "mdi:compare"} width="20" height="20"
                                       className="mr-2"/>
                                 {isCompared ? '已对比' : '加入对比'}
+                            </Button>
+                            <Button
+                                color="default"
+                                variant="bordered"
+                                onPress={handleShare}
+                                className="flex-1"
+                            >
+                                <Icon icon="mdi:share-variant" width="20" height="20" className="mr-2"/>
+                                分享
                             </Button>
                         </div>
                     </div>
@@ -341,6 +370,97 @@ const JobDetailPage = () => {
                     </div>
                 </div>
             </div>
+            <Modal
+                isOpen={showLoginModal}
+                onClose={() => setShowLoginModal(false)}
+                className="max-w-md mx-auto"
+            >
+                <ModalContent
+                    className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-2xl">
+                    {(onClose) => (
+                        <>
+                            <ModalHeader className="flex flex-col gap-1 text-center">
+                                <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+                                    欢迎使用青云选岗
+                                </h3>
+                                <p className="text-gray-400 text-sm mt-2">
+                                    登录后享受完整功能
+                                </p>
+                            </ModalHeader>
+                            <ModalBody>
+                                <div className="flex flex-col items-center py-4">
+                                    <div
+                                        className="bg-gradient-to-br from-cyan-500/20 to-purple-500/20 p-6 rounded-2xl mb-6">
+                                        <svg className="w-16 h-16 text-cyan-400 mx-auto" fill="none"
+                                             stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+                                                  d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                        </svg>
+                                    </div>
+                                    <p className="text-gray-300 text-center mb-2">
+                                        登录后可使用以下功能：
+                                    </p>
+                                    <ul className="space-y-3 w-full max-w-xs text-center">
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>职位收藏</span>
+                                        </li>
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>职位对比</span>
+                                        </li>
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>智能推荐</span>
+                                        </li>
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>专业匹配</span>
+                                        </li>
+                                    </ul>
+
+                                </div>
+                            </ModalBody>
+                            <ModalFooter className="flex flex-col gap-3">
+                                <Button
+                                    className="w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl py-3"
+                                    radius="none"
+                                    onPress={() => {
+                                        onClose();
+                                        Router.push("/login");
+                                    }}
+                                >
+                                    立即登录
+                                </Button>
+                                <Button
+                                    className="w-full bg-gray-700 hover:bg-gray-600 text-gray-300 font-medium rounded-xl py-3"
+                                    radius="none"
+                                    variant="flat"
+                                    onPress={onClose}
+                                >
+                                    稍后再说
+                                </Button>
+                            </ModalFooter>
+                        </>
+                    )}
+                </ModalContent>
+            </Modal>
         </div>
     );
 };

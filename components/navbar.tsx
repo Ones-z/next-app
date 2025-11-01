@@ -31,12 +31,12 @@ import {
     CyanCloudIcon, WXIcon, VipIcon
 } from "@/components/icons";
 import {Avatar} from "@heroui/react";
-import { useRouter } from 'next/router';
+import {useRouter} from 'next/navigation';
 
 
 export const Navbar = () => {
+    const Router = useRouter();
     const pathname = usePathname();
-    const router = useRouter();
     const userInfo = getUserInfoSync();
     const isLoggedIn = !!userInfo.open_id;
     // const searchInput = (
@@ -119,7 +119,7 @@ export const Navbar = () => {
                             <VipIcon className="text-yellow-400" size={20}/>
                         }
                         onPress={() => {
-                            router.push('/pricing')
+                            Router.push('/pricing')
                         }}
                     >
                         <span className="text-yellow-400">29.9元开通会员</span>
@@ -199,7 +199,7 @@ export const Navbar = () => {
                                                 className="w-full bg-white text-purple-600 font-bold"
                                                 size="sm"
                                                 onPress={() => {
-                                                    router.push('/pricing')
+                                                    Router.push('/pricing')
                                                 }}
                                             >
                                                 立即开通
@@ -274,7 +274,7 @@ export const Navbar = () => {
                                         // 清除用户缓存
                                         localStorage.clear();
                                         sessionStorage.clear();
-                                        router.push("/login");
+                                        Router.push("/login");
                                     }}
                                 >
                                     <div className="flex items-center">

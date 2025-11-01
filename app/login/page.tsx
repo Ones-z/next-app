@@ -3,7 +3,7 @@
 import React, {useEffect, useState} from 'react';
 import {Button} from "@heroui/button";
 import {Card, CardBody} from "@heroui/card";
-import {useRouter} from 'next/navigation';
+import Router from 'next/router';
 import {Modal, ModalBody, ModalContent, ModalFooter, ModalHeader} from "@heroui/modal";
 import Markdown from "markdown-to-jsx";
 import userService from "@/service/userService";
@@ -14,7 +14,6 @@ import QRCode from "qrcode";
 const LoginPage = () => {
     const [privacyPolicy, setPrivacyPolicy] = useState('');
     const [userAgreement, setUserAgreement] = useState('');
-    const router = useRouter();
     const [modalVisible, setModalVisible] = useState<boolean>(false);
     const [modalContent, setModalContent] = useState<string>("");
     const [modalTitle, setModalTitle] = useState<string>("");
@@ -87,7 +86,7 @@ const LoginPage = () => {
                 clearInterval(interval);
                 // 登录成功后的跳转逻辑
                 setTimeout(() => {
-                    router.push("/announcement");
+                    Router.push("/announcement");
                 }, 1000);
             }
         }, 1000);
@@ -179,7 +178,7 @@ const LoginPage = () => {
                                         请使用支付宝扫描二维码登录
                                     </p>
                                     <Button
-                                        onClick={handleRefresh}
+                                        onPress={handleRefresh}
                                         className="mt-4 bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-lg py-2 px-4 transition-all duration-300"
                                         size="sm"
                                     >

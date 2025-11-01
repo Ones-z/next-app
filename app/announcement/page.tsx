@@ -13,10 +13,10 @@ import {Image} from "@heroui/image";
 import {getUserInfoSync} from "@/store/userStore";
 import type {Recruitment} from "@/types/entity";
 import userService from "@/service/userService";
-import { useRouter } from 'next/router';
+import {useRouter} from 'next/navigation';
 
 const Page = () => {
-    const router = useRouter();
+    const Router = useRouter();
     const [loading, setLoading] = useState(false);
     const [announcements, setAnnouncements] = useState<Recruitment[]>([]);
     const [membershipLevel, setMembershipLevel] = useState(0);
@@ -39,7 +39,7 @@ const Page = () => {
         }
     };
     const handleWatchJobs = async (id: number) => {
-        router.push(`/job?id=${id}`);
+        Router.push(`/job?id=${id}`);
     };
     const handleSearch = async (
         filters: {
@@ -226,7 +226,7 @@ const Page = () => {
                                 radius="lg"
                                 size="sm"
                                 variant="flat"
-                                onPress={() => router.push("/collect")}
+                                onPress={() => Router.push("/collect")}
                             >
                                 点击收藏
                             </Button>
@@ -250,7 +250,7 @@ const Page = () => {
                                 radius="lg"
                                 size="sm"
                                 variant="flat"
-                                onPress={() => router.push("/compare")}
+                                onPress={() => Router.push("/compare")}
                             >
                                 点击添加
                             </Button>
@@ -285,7 +285,7 @@ const Page = () => {
                                 radius="lg"
                                 size="sm"
                                 variant="flat"
-                                onPress={() => router.push("/compare")}
+                                onPress={() => Router.push("/compare")}
                             >
                                 此处应该是个图片
                             </Button>

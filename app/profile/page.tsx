@@ -1,11 +1,14 @@
 // app/profile/page.tsx
 "use client"
-import React, { useState } from 'react';
+import React, { useState ,useEffect} from 'react';
 import { Card, CardBody } from "@heroui/card";
 import { Button } from "@heroui/button";
+import {useRouter} from "next/navigation"
+import {getUserInfoSync} from "@/store/userStore";
 
 const ProfilePage = () => {
   const [activeTab, setActiveTab] = useState('profile');
+  const Router = useRouter();
 
   // 模拟用户数据
   const userData = {

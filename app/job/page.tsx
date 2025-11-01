@@ -13,10 +13,11 @@ import jobService from "@/service/jobService";
 import {addToast, ToastProvider} from "@heroui/toast";
 import {Modal, ModalContent, ModalHeader, ModalBody, ModalFooter} from "@heroui/modal";
 import {Tooltip} from "@heroui/tooltip";
-import { useRouter } from 'next/router';
+import {useRouter} from 'next/navigation';
 import {JobIcon} from "@/components/icons";
 
 const JobPage = () => {
+    const Router = useRouter();
     const [nameFilter, setNameFilter] = useState('');
     const [educationFilter, setEducationFilter] = useState<string|undefined>(undefined);
     const [degreeFilter, setDegreeFilter] = useState<string|undefined>(undefined);
@@ -36,12 +37,6 @@ const JobPage = () => {
     const [current, setCurrent] = useState(1);
     const [showLoginModal, setShowLoginModal] = useState(false);
     const [showProfileModal, setShowProfileModal] = useState(false);
-
-    const jump = async(href:string)=>{
-        const router = useRouter();
-        await router.push(href);
-    }
-
 
     const getQueryParams = () => {
         const params = new URLSearchParams(window.location.search);
@@ -130,30 +125,6 @@ const JobPage = () => {
             console.error("获取用户职位状态失败:", error);
         }
     };
-    const handleShare = async (jobId: number) => {
-        if (!open_id) {
-            addToast({
-                title: '提示',
-                description: '请先完成登录',
-            })
-            setShowLoginModal(true); // 打开登录弹窗
-            return;
-        }
-        const urlSafeBase64Encode = (str: string) => {
-            return btoa(str)
-                .replace(/\+/g, "-")
-                .replace(/\//g, "_")
-                .replace(/=/g, "");
-        };
-        const encodedId = urlSafeBase64Encode(jobId.toString() + "#" + uuid);
-        const url = `${window.location.origin}/job-detail?id=${encodedId}`;
-        // 使用 Clipboard API 复制链接到剪贴板
-        await navigator.clipboard.writeText(url);
-        addToast({
-            title: '提示',
-            description: '分享链接已复制到剪贴板',
-        })
-    };
     const handleCompare = async (jobId: number) => {
         if (!open_id) {
             addToast({
@@ -219,12 +190,31 @@ const JobPage = () => {
     };
     const handleCompleteProfile = () => {
         setShowProfileModal(false);
-        jump("/profile");
+        Router.push("/profile");
     };
 
     const handleLogin = () => {
         setShowLoginModal(false);
-        jump("/login");
+        Router.push("/login");
+    };
+
+    const onWatchJobDetail = async(jobId: number) => {
+        if (!open_id) {
+            addToast({
+                title: '提示',
+                description: '请先完成登录',
+            })
+            setShowLoginModal(true); // 打开登录弹窗
+            return;
+        }
+        const urlSafeBase64Encode = (str: string) => {
+            return btoa(str)
+                .replace(/\+/g, "-")
+                .replace(/\//g, "_")
+                .replace(/=/g, "");
+        };
+        const encodedId = urlSafeBase64Encode(jobId.toString() + "#" + uuid);
+        Router.push(`/job-detail?id=${encodedId}`);
     };
 
     useEffect(() => {
@@ -689,6 +679,7 @@ const JobPage = () => {
                                                 <Chip
                                                     className="bg-gray-700/50 text-cyan-400 text-xs px-2 py-1 rounded-lg"
                                                     size="sm"
+                                                    key={index}
                                                 >
                                                     {major
                                                         .replace(/^[^：]*：/, "")
@@ -759,7 +750,7 @@ const JobPage = () => {
                                         <Button
                                             className="flex-1 bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl"
                                             radius="none"
-                                            onPress={() => jump(`/job-detail?id=${job.id}`)}
+                                            onPress={() => onWatchJobDetail(job.id)}
                                         >
                                             查看详情
                                         </Button>
@@ -857,7 +848,7 @@ const JobPage = () => {
                                     radius="none"
                                     onPress={() => {
                                         onClose();
-                                        jump("/login");
+                                        Router.push("/login");
                                     }}
                                 >
                                     立即登录
@@ -939,7 +930,7 @@ const JobPage = () => {
                                     radius="none"
                                     onPress={() => {
                                         onClose();
-                                        jump('/profile');
+                                        Router.push('/profile');
                                     }}
                                 >
                                     去完善资料
