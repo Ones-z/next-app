@@ -19,11 +19,11 @@ import {JobIcon} from "@/components/icons";
 const JobPage = () => {
     const Router = useRouter();
     const [nameFilter, setNameFilter] = useState('');
-    const [educationFilter, setEducationFilter] = useState<string|undefined>(undefined);
-    const [degreeFilter, setDegreeFilter] = useState<string|undefined>(undefined);
+    const [educationFilter, setEducationFilter] = useState<string | undefined>(undefined);
+    const [degreeFilter, setDegreeFilter] = useState<string | undefined>(undefined);
     const [employmentStatusFilter, setEmploymentStatusFilter] = useState('');
-    const [workExperienceFilter, setWorkExperienceFilter] = useState<string|undefined>(undefined);
-    const [politicalStatusFilter, setPoliticalStatusFilter] = useState<string|undefined>(undefined);
+    const [workExperienceFilter, setWorkExperienceFilter] = useState<string | undefined>(undefined);
+    const [politicalStatusFilter, setPoliticalStatusFilter] = useState<string | undefined>(undefined);
     const [grassrootsExperienceFilter, setGrassrootsExperienceFilter] = useState('');
     const [professionalInterviewFilter, setProfessionalInterviewFilter] = useState('');
     const [recruitmentCountFilter, setRecruitmentCountFilter] = useState('');
@@ -198,7 +198,7 @@ const JobPage = () => {
         Router.push("/login");
     };
 
-    const onWatchJobDetail = async(jobId: number) => {
+    const onWatchJobDetail = async (jobId: number) => {
         if (!open_id) {
             addToast({
                 title: '提示',
@@ -227,42 +227,45 @@ const JobPage = () => {
             education_level: educationFilter,
             degree_level: degreeFilter,
             current: current,
-            pageSize: pageSize
+            pageSize: pageSize,
+            major: majorFilter,
         })
-    }, []);
+    }, [nameFilter, politicalStatusFilter, workExperienceFilter, employmentStatusFilter, educationFilter, degreeFilter, current, pageSize, majorFilter]);
 
-    const mainCategories = [
-        {id: 'all', name: '全部职位'},
-        {id: 'education', name: '学历'},
-        {id: 'degree', name: '学位'},
-        {id: 'employmentStatus', name: '就业身份'},
-        {id: 'workExperience', name: '基层工作年限'},
-        {id: 'politicalStatus', name: '政治面貌'},
-        {id: 'grassrootsExperience', name: '基层经历'},
-        {id: 'professionalInterview', name: '专业面试'},
-        {id: 'recruitmentCount', name: '招录人数'}
-    ];
     const subCategories = {
         education: [
-            {id: 'bachelor', name: '本科'},
-            {id: 'master', name: '硕士研究生'},
-            {id: 'phd', name: '博士研究生'}
+            {id: "仅限大专", name: '仅限大专'},
+            {id: "大专及以上", name: '大专及以上'},
+            {id: "大专/高职及以上", name: '大专/高职及以上'},
+            {id: "大专或本科", name: '大专或本科'},
+            {id: "仅限本科", name: '仅限本科'},
+            {id: "本科及以上", name: '本科及以上'},
+            {id: "本科或硕士研究生", name: '本科或硕士研究生'},
+            {id: "仅限硕士研究生", name: '仅限硕士研究生'},
+            {id: "硕士研究生及以上", name: '硕士研究生及以上'},
+            {id: "仅限博士研究生", name: '仅限博士研究生'},
         ],
         degree: [
-            {id: 'bachelorDegree', name: '学士'},
-            {id: 'masterDegree', name: '硕士'},
-            {id: 'phdDegree', name: '博士'}
+            {id: "不限", name: '不限'},
+            {id: "无要求", name: '无要求'},
+            {id: "学士", name: '学士'},
+            {id: "学士及以上", name: '学士及以上'},
+            {id: "硕士", name: '硕士'},
+            {id: "硕士及以上", name: '硕士及以上'},
+            {id: "博士", name: '博士'},
+            {id: "与最高学历相对应的学位", name: '与最高学历相对应的学位'},
         ],
         employmentStatus: [
             {id: 'current', name: '应届毕业生'},
             {id: 'former', name: '往届毕业生'},
         ],
         workExperience: [
-            {id: 'none', name: '无经验'},
-            {id: 'one', name: '1-3年'},
-            {id: 'two', name: '3-5年'},
-            {id: 'three', name: '5-10年'},
-            {id: 'five', name: '10年以上'}
+            {id: "经验不限制", name: '经验不限'},
+            {id: "一年以上", name: '一年以上'},
+            {id: "两年以上", name: '两年以上'},
+            {id: "三年以上", name: '三年以上'},
+            {id: "四年以上", name: '四年以上'},
+            {id: "五年以上", name: '五年以上'},
         ],
         politicalStatus: [
             {id: 'common', name: '群众'},
@@ -272,8 +275,14 @@ const JobPage = () => {
             {id: 'none', name: '无党派人士'}
         ],
         grassrootsExperience: [
-            {id: 'yes', name: '有'},
-            {id: 'no', name: '无'}
+            {id: "无限制", name: '无限制'},
+            {id: "大学生村官", name: '大学生村官'},
+            {id: "三支一扶", name: '三支一扶'},
+            {id: "大学生志愿服务西部计划", name: '大学生志愿服务西部计划'},
+            {id: "在军队服役5年（含）以上的高校毕业生退役士兵", name: '在军队服役5年（含）以上的高校毕业生退役士兵'},
+            {id: "农村义务教育阶段学校教师特设岗位计划", name: '农村义务教育阶段学校教师特设岗位计划'},
+            {id: "优秀居民区干部", name: '优秀居民区干部'},
+            {id: "优秀村干部", name: '优秀村干部'},
         ],
         professionalInterview: [
             {id: 'yes', name: '是'},
@@ -287,7 +296,7 @@ const JobPage = () => {
     };
     return (
         <section className="min-h-screen  text-gray-100 p-4 md:p-8 -mt-6">
-            <ToastProvider placement="top-center"/>
+            <ToastProvider placement="top-center" toastOffset={16}/>
             <div className="max-w-7xl mx-auto">
                 {/* 搜索和筛选区域 */}
                 <div className="mb-4 bg-gray-800/50 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-gray-700">
@@ -298,6 +307,7 @@ const JobPage = () => {
                                 placeholder="搜索职位名称、公司或技能..."
                                 value={nameFilter}
                                 isClearable
+                                onClear={() => setNameFilter("")}
                                 onChange={(e) => setNameFilter(e.target.value)}
                                 classNames={{
                                     inputWrapper: "bg-gray-700/50 border border-gray-600 focus-within:!border-cyan-500 focus-within:!ring-2 focus-within:!ring-cyan-500/30 rounded-xl",
@@ -315,12 +325,24 @@ const JobPage = () => {
                         <Button
                             className="bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium px-6 rounded-xl"
                             radius="none"
+                            onPress={() => handleSearch({
+                                name: nameFilter,
+                                political_status: politicalStatusFilter,
+                                experience: workExperienceFilter,
+                                recruitment_target: employmentStatusFilter,
+                                education_level: educationFilter,
+                                degree_level: degreeFilter,
+                                current: current,
+                                pageSize: pageSize,
+                                major: majorFilter,
+                            })}
                         >
                             搜索
                         </Button>
                         <Button
                             className="bg-gradient-to-r from-gray-400 via-green-500 to-red-400 hover:from-cyan-500 hover:to-purple-500 text-white font-medium px-6 rounded-xl"
                             radius="none"
+                            onPress={onSearchByMajor}
                         >
                             我的专业可报
                         </Button>
@@ -332,8 +354,9 @@ const JobPage = () => {
                         <Select
                             aria-label="学历"
                             placeholder="学历"
+                            isClearable
                             selectedKeys={educationFilter ? [educationFilter] : []}
-                            onChange={(e) => setEducationFilter(e.target.value)}
+                            onChange={(e) => setEducationFilter(e.target.value || undefined)}
                             className="w-full"
                             classNames={{
                                 trigger: `px-3 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-nowrap ${
@@ -363,7 +386,7 @@ const JobPage = () => {
                             }
                         >
                             {subCategories.education.map((item) => (
-                                <SelectItem key={item.id} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                <SelectItem key={item.name} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
                                     {item.name}
                                 </SelectItem>
                             ))}
@@ -373,6 +396,7 @@ const JobPage = () => {
                         <Select
                             aria-label="学位"
                             placeholder="学位"
+                            isClearable
                             selectedKeys={degreeFilter ? [degreeFilter] : []}
                             onChange={(e) => setDegreeFilter(e.target.value)}
                             className="w-full"
@@ -400,7 +424,7 @@ const JobPage = () => {
                             }
                         >
                             {subCategories.degree.map((item) => (
-                                <SelectItem key={item.id} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                <SelectItem key={item.name} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
                                     {item.name}
                                 </SelectItem>
                             ))}
@@ -410,6 +434,7 @@ const JobPage = () => {
                         <Select
                             aria-label="就业身份"
                             placeholder="就业身份"
+                            isClearable
                             selectedKeys={employmentStatusFilter ? [employmentStatusFilter] : []}
                             onChange={(e) => setEmploymentStatusFilter(e.target.value)}
                             className="w-full"
@@ -437,7 +462,7 @@ const JobPage = () => {
                             }
                         >
                             {subCategories.employmentStatus.map((item) => (
-                                <SelectItem key={item.id} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                <SelectItem key={item.name} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
                                     {item.name}
                                 </SelectItem>
                             ))}
@@ -447,6 +472,7 @@ const JobPage = () => {
                         <Select
                             aria-label="工作年限"
                             placeholder="工作年限"
+                            isClearable
                             selectedKeys={workExperienceFilter ? [workExperienceFilter] : []}
                             onChange={(e) => setWorkExperienceFilter(e.target.value)}
                             className="w-full"
@@ -474,7 +500,7 @@ const JobPage = () => {
                             }
                         >
                             {subCategories.workExperience.map((item) => (
-                                <SelectItem key={item.id} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                <SelectItem key={item.name} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
                                     {item.name}
                                 </SelectItem>
                             ))}
@@ -484,6 +510,7 @@ const JobPage = () => {
                         <Select
                             aria-label="政治面貌"
                             placeholder="政治面貌"
+                            isClearable
                             selectedKeys={politicalStatusFilter ? [politicalStatusFilter] : []}
                             onChange={(e) => setPoliticalStatusFilter(e.target.value)}
                             className="w-full"
@@ -511,7 +538,7 @@ const JobPage = () => {
                             }
                         >
                             {subCategories.politicalStatus.map((item) => (
-                                <SelectItem key={item.id} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                <SelectItem key={item.name} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
                                     {item.name}
                                 </SelectItem>
                             ))}
@@ -521,6 +548,7 @@ const JobPage = () => {
                         <Select
                             aria-label="基层经历"
                             placeholder="基层经历"
+                            isClearable
                             selectedKeys={grassrootsExperienceFilter ? [grassrootsExperienceFilter] : []}
                             onChange={(e) => setGrassrootsExperienceFilter(e.target.value)}
                             className="w-full"
@@ -548,7 +576,7 @@ const JobPage = () => {
                             }
                         >
                             {subCategories.grassrootsExperience.map((item) => (
-                                <SelectItem key={item.id} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                <SelectItem key={item.name} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
                                     {item.name}
                                 </SelectItem>
                             ))}
@@ -558,6 +586,7 @@ const JobPage = () => {
                         <Select
                             aria-label="专业面试"
                             placeholder="专业面试"
+                            isClearable
                             selectedKeys={professionalInterviewFilter ? [professionalInterviewFilter] : []}
                             onChange={(e) => setProfessionalInterviewFilter(e.target.value)}
                             className="w-full"
@@ -585,7 +614,7 @@ const JobPage = () => {
                             }
                         >
                             {subCategories.professionalInterview.map((item) => (
-                                <SelectItem key={item.id} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                <SelectItem key={item.name} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
                                     {item.name}
                                 </SelectItem>
                             ))}
@@ -595,6 +624,7 @@ const JobPage = () => {
                         <Select
                             aria-label="招录人数"
                             placeholder="招录人数"
+                            isClearable
                             selectedKeys={recruitmentCountFilter ? [recruitmentCountFilter] : []}
                             onChange={(e) => setRecruitmentCountFilter(e.target.value)}
                             className="w-full"
@@ -622,7 +652,7 @@ const JobPage = () => {
                             }
                         >
                             {subCategories.recruitmentCount.map((item) => (
-                                <SelectItem key={item.id} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                <SelectItem key={item.name} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
                                     {item.name}
                                 </SelectItem>
                             ))}
@@ -846,10 +876,7 @@ const JobPage = () => {
                                 <Button
                                     className="w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl py-3"
                                     radius="none"
-                                    onPress={() => {
-                                        onClose();
-                                        Router.push("/login");
-                                    }}
+                                    onPress={handleLogin}
                                 >
                                     立即登录
                                 </Button>
@@ -928,10 +955,7 @@ const JobPage = () => {
                                 <Button
                                     className="w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl py-3"
                                     radius="none"
-                                    onPress={() => {
-                                        onClose();
-                                        Router.push('/profile');
-                                    }}
+                                    onPress={handleCompleteProfile}
                                 >
                                     去完善资料
                                 </Button>

@@ -195,6 +195,7 @@ export default function CollectPage() {
                                                     <Chip
                                                         className="bg-gray-700/50 text-cyan-400 text-xs px-2 py-1 rounded-lg"
                                                         size="sm"
+                                                        key={index}
                                                     >
                                                         {major
                                                             .replace(/^[^：]*：/, "")

@@ -8,6 +8,7 @@ import {
     NavbarItem,
     NavbarMenuItem,
 } from "@heroui/navbar";
+import { useEffect, useState } from 'react';
 import {Button} from "@heroui/button";
 // import {Kbd} from "@heroui/kbd";
 import {Link} from "@heroui/link";
@@ -37,8 +38,23 @@ import {useRouter} from 'next/navigation';
 export const Navbar = () => {
     const Router = useRouter();
     const pathname = usePathname();
-    const userInfo = getUserInfoSync();
-    const isLoggedIn = !!userInfo.open_id;
+    const [userInfo, setUserInfo] = useState<any>(null);
+    const [isClient, setIsClient] = useState(false);
+    const [isMounted, setIsMounted] = useState(false);
+
+    useEffect(() => {
+        setIsMounted(true);
+    }, []);
+
+    const isLoggedIn = isClient && !!userInfo
+
+
+    useEffect(() => {
+        // 确保只在客户端执行
+        setUserInfo(getUserInfoSync());
+        setIsClient(true);
+    }, []);
+
     // const searchInput = (
     //     <Input
     //         aria-label="Search"
@@ -59,6 +75,14 @@ export const Navbar = () => {
     //         type="search"
     //     />
     // );
+    if (!isMounted) {
+        // 返回一个简单的骨架屏或空div
+        return (
+            <HeroUINavbar maxWidth="xl" position="sticky">
+                {/* 基本的navbar结构，不包含用户特定内容 */}
+            </HeroUINavbar>
+        );
+    }
 
     return (
         <HeroUINavbar maxWidth="xl" position="sticky">

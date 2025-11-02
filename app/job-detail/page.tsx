@@ -2,7 +2,7 @@
 "use client"
 
 import React, {useEffect, useState} from 'react';
-import {useRouter, useSearchParams} from 'next/navigation';
+import {useRouter} from 'next/navigation';
 import {Button} from '@heroui/button';
 import {Chip} from '@heroui/chip';
 import {Spinner} from '@heroui/spinner';
@@ -16,9 +16,6 @@ import {Modal, ModalBody, ModalContent, ModalFooter, ModalHeader} from "@heroui/
 
 const JobDetailPage = () => {
     const Router = useRouter();
-    const searchParams = useSearchParams();
-    const jobId = searchParams.get('id');
-
     const [job, setJob] = useState<Job | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
@@ -28,20 +25,27 @@ const JobDetailPage = () => {
 
     const userInfo = getUserInfoSync();
 
+    const getQueryParams = () => {
+        const params = new URLSearchParams(window.location.search);
+        return {id: params.get("id")};
+    };
+
     useEffect(() => {
-        if (!jobId) {
+        const {id} = getQueryParams();
+        if (!id) {
             setError('缺少职位ID参数');
             setLoading(false);
             return;
         }
 
-        fetchJobDetail(jobId);
-    }, [jobId]);
+        fetchJobDetail();
+    }, []);
 
-    const fetchJobDetail = async (id: string) => {
+    const fetchJobDetail = async () => {
+        const {id} = getQueryParams();
         try {
             setLoading(true);
-            const response = await jobService.getJobDetail(id);
+            const response = await jobService.getJobDetail(typeof id === "string" ? id :'');
             if (response.code === 0) {
                 setJob(response.data);
             } else {
@@ -145,6 +149,7 @@ const JobDetailPage = () => {
     }
 
     const handleShare = async () => {
+        const {id} = getQueryParams();
         if (!userInfo.open_id) {
             addToast({
                 title: '提示',
@@ -153,7 +158,7 @@ const JobDetailPage = () => {
             setShowLoginModal(true); // 打开登录弹窗
             return;
         }
-        const url = `${window.location.origin}/job-detail?id=${jobId}`;
+        const url = `${window.location.origin}/job-detail?id=${id}`;
         // 使用 Clipboard API 复制链接到剪贴板
         await navigator.clipboard.writeText(url);
         addToast({

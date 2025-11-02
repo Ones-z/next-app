@@ -51,7 +51,7 @@ export default function Home() {
             </div>
 
             {/* Preview Section */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl w-full px-4 mt-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl w-full px-4 mt-4">
                 <div
                     className="bg-gradient-to-br from-blue-500/10 to-cyan-500/10 rounded-2xl p-6 border border-default-200">
                     <h3 className="text-xl font-semibold mb-3">智能职位推荐</h3>
@@ -62,9 +62,9 @@ export default function Home() {
                         <Image
                             alt="智能推荐示例"
                             className="w-full object-cover"
-                            src="https://nextui.org/images/hero-card.jpeg"
-                            width={300}
-                            height={200}
+                            src="/recommend.png"
+                            width={450}
+                            height={280}
                         />
                     </div>
                 </div>

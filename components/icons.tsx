@@ -324,7 +324,7 @@ export const CollectIcon: React.FC<IconSvgProps> = ({
             width={size || width}
             {...props}
         >
-            <g fill="none" stroke="currentColor" stroke-width="1.5">
+            <g fill="none" stroke="currentColor" strokeWidth="1.5">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
                     <path fill="#000"
                           d="M15.5 7a2.5 2.5 0 0 1 2.496 2.335l.005.164v6a2.5 2.5 0 0 1-2.336 2.495l-.164.005h-6a2.5 2.5 0 0 1-2.495-2.336l-.005-.164v-6a2.5 2.5 0 0 1 2.336-2.495L9.5 7zm-2.999 2a.5.5 0 0 0-.492.41l-.008.09V12H9.5l-.09.007a.5.5 0 0 0 0 .984l.09.008H12v2.5l.008.09a.5.5 0 0 0 .984 0L13 15.5V13h2.5l.09-.008a.5.5 0 0 0 0-.984L15.5 12H13V9.5l-.008-.09A.5.5 0 0 0 12.5 9m.162-5.306l.048.158l.575 2.147H9.001a3 3 0 0 0-2.995 2.824l-.005.176v5.348a2.5 2.5 0 0 1-2.31-1.683l-.052-.17l-1.553-5.795a2.5 2.5 0 0 1 1.61-3.015l.158-.047l5.795-1.553a2.5 2.5 0 0 1 2.957 1.458z"/>
@@ -347,9 +347,9 @@ export const CompareIcon: React.FC<IconSvgProps> = ({
             width={size || width}
             {...props}
         >
-            <g fill="none" stroke="currentColor" stroke-width="1.5">
+            <g fill="none" stroke="currentColor" strokeWidth="1.5">
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
-                    <path fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                    <path fill="none" stroke="#fff" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.5"
                           d="M18.75 8.75a2.5 2.5 0 0 1 2.5 2.5v6.5a2.5 2.5 0 0 1-2.5 2.5H5.25a2.5 2.5 0 0 1-2.5-2.5v-6.5a2.5 2.5 0 0 1 2.5-2.5zm-2.5 7.5v2.5m0-8v2.5m-8-9.5h2.5m3 0h.5a2 2 0 0 1 2 2v.5m-11-2.5h-.5a2 2 0 0 0-2 2v.5"/>
                 </svg>
             </g>
@@ -370,14 +370,14 @@ export const JobIcon: React.FC<IconSvgProps> = ({
                       d="M19.174 4.826H4.826A3.826 3.826 0 0 0 1 8.652v6.695a3.826 3.826 0 0 0 3.826 3.826h14.348A3.826 3.826 0 0 0 23 15.347V8.652a3.826 3.826 0 0 0-3.826-3.826"/>
                 <path fill="#c2f3ff"
                       d="M4.826 4.826A3.826 3.826 0 0 0 1 8.652v6.695a3.817 3.817 0 0 0 3.586 3.803L18.91 4.826z"/>
-                <path stroke="#191919" stroke-linecap="round" stroke-linejoin="round"
+                <path stroke="#191919" strokeLinecap="round" strokeLinejoin="round"
                       d="M19.174 4.826H4.826A3.826 3.826 0 0 0 1 8.652v6.695a3.826 3.826 0 0 0 3.826 3.826h14.348A3.826 3.826 0 0 0 23 15.347V8.652a3.826 3.826 0 0 0-3.826-3.826"
-                      stroke-width="1"/>
+                      strokeWidth="1"/>
                 <path fill="#fff"
                       d="M5.782 19.173c.01-.887.193-1.765.54-2.582c.383-.765 1.974-1.291 3.973-2.032c.54-.2.452-1.61.212-1.875a4 4 0 0 1-1.037-3.09A2.607 2.607 0 0 1 12 6.739a2.607 2.607 0 0 1 2.53 2.855a3.98 3.98 0 0 1-1.038 3.091c-.24.264-.328 1.675.212 1.875c2 .74 3.59 1.27 3.973 2.032c.347.817.53 1.695.54 2.582z"/>
-                <path stroke="#191919" stroke-linecap="round" stroke-linejoin="round"
+                <path stroke="#191919" strokeLinecap="round" strokeLinejoin="round"
                       d="M5.782 19.173c.01-.887.193-1.765.54-2.582c.383-.765 1.974-1.291 3.973-2.032c.54-.2.452-1.61.212-1.875a4 4 0 0 1-1.037-3.09A2.607 2.607 0 0 1 12 6.739a2.607 2.607 0 0 1 2.53 2.855a3.98 3.98 0 0 1-1.038 3.091c-.24.264-.328 1.675.212 1.875c2 .74 3.59 1.27 3.973 2.032c.347.817.53 1.695.54 2.582z"
-                      stroke-width="1"/>
+                      strokeWidth="1"/>
             </g>
         </svg>
     )

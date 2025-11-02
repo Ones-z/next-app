@@ -94,7 +94,7 @@ export interface JobFilter {
     pageSize?: number;
     current?: number;
     year?: string;
-    major?: string;
+    major?: number;
     political_status?: string;
     recruitment_target?: string;
     order_by?: string;
