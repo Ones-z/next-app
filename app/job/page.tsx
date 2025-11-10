@@ -14,11 +14,12 @@ import {addToast, ToastProvider} from "@heroui/toast";
 import {Modal, ModalContent, ModalHeader, ModalBody, ModalFooter} from "@heroui/modal";
 import {Tooltip} from "@heroui/tooltip";
 import {useRouter} from 'next/navigation';
-import {JobIcon} from "@/components/icons";
+// import {JobIcon} from "@/components/icons";
 
 const JobPage = () => {
     const Router = useRouter();
     const [nameFilter, setNameFilter] = useState('');
+    const [cityFilter, setCityFilter] = useState<string | undefined>(undefined);
     const [educationFilter, setEducationFilter] = useState<string | undefined>(undefined);
     const [degreeFilter, setDegreeFilter] = useState<string | undefined>(undefined);
     const [employmentStatusFilter, setEmploymentStatusFilter] = useState('');
@@ -26,15 +27,14 @@ const JobPage = () => {
     const [politicalStatusFilter, setPoliticalStatusFilter] = useState<string | undefined>(undefined);
     const [grassrootsExperienceFilter, setGrassrootsExperienceFilter] = useState('');
     const [professionalInterviewFilter, setProfessionalInterviewFilter] = useState('');
-    const [recruitmentCountFilter, setRecruitmentCountFilter] = useState('');
     const [jobs, setJobs] = useState<Job[]>([]);
     const [collectedJobs, setCollectedJobs] = useState<number[]>([]);
-    const [comparedJobs, setComparedJobs] = useState<number[]>([]);
+    // const [comparedJobs, setComparedJobs] = useState<number[]>([]);
     const [loading, setLoading] = useState(true);
-    const [majorFilter, setMajorFilter] = useState(0);
     const {uuid, open_id, profile_finished} = getUserInfoSync();
     const [pageSize, setPageSize] = useState(6);
     const [current, setCurrent] = useState(1);
+    const [total,setTotal] = useState(0);
     const [showLoginModal, setShowLoginModal] = useState(false);
     const [showProfileModal, setShowProfileModal] = useState(false);
 
@@ -49,6 +49,7 @@ const JobPage = () => {
         const newParams = {...params, recruitment_id: id, uuid};
         const res = await jobService.getJobs(newParams);
         setJobs(res.data);
+        setTotal(res.total)
         setLoading(false)
     };
 
@@ -69,7 +70,8 @@ const JobPage = () => {
                 addToast(
                     {
                         title: '提示',
-                        description: '取消收藏成功',
+                        description: '已取消收藏',
+                        color: 'success',
                     }
                 )
                 setCollectedJobs((prev) => prev.filter((id) => id !== jobId));
@@ -78,6 +80,7 @@ const JobPage = () => {
                     {
                         title: '提示',
                         description: '取消收藏失败',
+                        color: 'danger',
                     }
                 )
             }
@@ -88,7 +91,8 @@ const JobPage = () => {
                 addToast(
                     {
                         title: '提示',
-                        description: '收藏成功',
+                        description: '已收藏',
+                        color: 'success',
                     }
                 )
                 setCollectedJobs((prev) => [...prev, jobId]);
@@ -97,6 +101,7 @@ const JobPage = () => {
                     {
                         title: '提示',
                         description: '收藏失败',
+                        color: 'danger',
                     }
                 )
             }
@@ -116,63 +121,67 @@ const JobPage = () => {
             }
 
             // 获取对比的职位
-            const compareRes = await jobService.getCompareJobs(uuid);
-            if (compareRes.code === 0) {
-                const comparedIds = compareRes.data.map((job) => job.id);
-                setComparedJobs(comparedIds);
-            }
+            // const compareRes = await jobService.getCompareJobs(uuid);
+            // if (compareRes.code === 0) {
+            //     const comparedIds = compareRes.data.map((job) => job.id);
+            //     setComparedJobs(comparedIds);
+            // }
         } catch (error) {
             console.error("获取用户职位状态失败:", error);
         }
     };
-    const handleCompare = async (jobId: number) => {
-        if (!open_id) {
-            addToast({
-                title: '提示',
-                description: '请先完成登录',
-            })
-            setShowLoginModal(true); // 打开登录弹窗
-            return;
-        }
-        const isCompared = comparedJobs.includes(jobId);
-        if (isCompared) {
-            // 取消对比
-            const res = await jobService.unCompareJob({uuid, job_id: jobId});
-            if (res.code === 0) {
-                addToast(
-                    {
-                        title: '提示',
-                        description: '取消对比成功',
-                    }
-                )
-                setComparedJobs((prev) => prev.filter((id) => id !== jobId));
-            } else {
-                addToast(
-                    {
-                        title: '提示',
-                        description: '取消对比失败',
-                    }
-                )
-            }
-        } else {
-            const res = await jobService.compareJob({uuid, job_id: jobId});
-            if (res.code === 0) {
-                addToast(
-                    {
-                        title: '提示',
-                        description: '对比成功',
-                    }
-                )
-            } else {
-                addToast(
-                    {
-                        title: '提示',
-                        description: '对比失败',
-                    }
-                )
-            }
-        }
-    };
+    // const handleCompare = async (jobId: number) => {
+    //     if (!open_id) {
+    //         addToast({
+    //             title: '提示',
+    //             description: '请先完成登录',
+    //         })
+    //         setShowLoginModal(true); // 打开登录弹窗
+    //         return;
+    //     }
+    //     const isCompared = comparedJobs.includes(jobId);
+    //     if (isCompared) {
+    //         // 取消对比
+    //         const res = await jobService.unCompareJob({uuid, job_id: jobId});
+    //         if (res.code === 0) {
+    //             addToast(
+    //                 {
+    //                     title: '提示',
+    //                     description: '取消对比成功',
+    //                     color: 'success',
+    //                 }
+    //             )
+    //             setComparedJobs((prev) => prev.filter((id) => id !== jobId));
+    //         } else {
+    //             addToast(
+    //                 {
+    //                     title: '提示',
+    //                     description: '取消对比失败',
+    //                     color: 'danger',
+    //                 }
+    //             )
+    //         }
+    //     } else {
+    //         const res = await jobService.compareJob({uuid, job_id: jobId});
+    //         if (res.code === 0) {
+    //             addToast(
+    //                 {
+    //                     title: '提示',
+    //                     description: '🎉 已成功添加岗位至对比库，可前往查看详细对比分析',
+    //                     color: 'success',
+    //                 }
+    //             )
+    //         } else {
+    //             addToast(
+    //                 {
+    //                     title: '提示',
+    //                     description: '添加对比失败',
+    //                     color: 'danger',
+    //                 }
+    //             )
+    //         }
+    //     }
+    // };
     const onSearchByMajor = () => {
         if (!open_id) {
             // 未登录，显示登录弹窗
@@ -186,7 +195,18 @@ const JobPage = () => {
             setShowProfileModal(true);
             return;
         }
-        setMajorFilter(1)
+        handleSearch({
+            major: 1,
+            name: nameFilter,
+            city: cityFilter,
+            political_status: politicalStatusFilter,
+            experience: workExperienceFilter,
+            recruitment_target: employmentStatusFilter,
+            education_level: educationFilter,
+            degree_level: degreeFilter,
+            current: current,
+            pageSize: pageSize,
+        })
     };
     const handleCompleteProfile = () => {
         setShowProfileModal(false);
@@ -221,6 +241,7 @@ const JobPage = () => {
         getUserJobStatus();
         handleSearch({
             name: nameFilter,
+            city: cityFilter,
             political_status: politicalStatusFilter,
             experience: workExperienceFilter,
             recruitment_target: employmentStatusFilter,
@@ -228,11 +249,28 @@ const JobPage = () => {
             degree_level: degreeFilter,
             current: current,
             pageSize: pageSize,
-            major: majorFilter,
         })
-    }, [nameFilter, politicalStatusFilter, workExperienceFilter, employmentStatusFilter, educationFilter, degreeFilter, current, pageSize, majorFilter]);
+    }, [nameFilter, cityFilter, politicalStatusFilter, workExperienceFilter, employmentStatusFilter, educationFilter, degreeFilter, current, pageSize]);
 
     const subCategories = {
+        city: [
+            {id: "北京", name: '北京'},
+            {id: "上海", name: '上海'},
+            {id: "广州", name: '广州'},
+            {id: "深圳", name: '深圳'},
+            {id: "杭州", name: '杭州'},
+            {id: "天津", name: '天津'},
+            {id: "重庆", name: '重庆'},
+            {id: "南京", name: '南京'},
+            {id: "西安", name: '西安'},
+            {id: "苏州", name: '苏州'},
+            {id: "厦门", name: '厦门'},
+            {id: "武汉", name: '武汉'},
+            {id: "郑州", name: '郑州'},
+            {id: "长沙", name: '长沙'},
+            {id: "青岛", name: '青岛'},
+            {id: "无锡", name: '无锡'},
+        ],
         education: [
             {id: "仅限大专", name: '仅限大专'},
             {id: "大专及以上", name: '大专及以上'},
@@ -257,7 +295,7 @@ const JobPage = () => {
         ],
         employmentStatus: [
             {id: 'current', name: '应届毕业生'},
-            {id: 'former', name: '往届毕业生'},
+            {id: 'former', name: '社会人员'},
         ],
         workExperience: [
             {id: "经验不限制", name: '经验不限'},
@@ -295,16 +333,24 @@ const JobPage = () => {
         ]
     };
     return (
-        <section className="min-h-screen  text-gray-100 p-4 md:p-8 -mt-6">
+        <section className="min-h-screen  text-gray-100 p-4 md:p-8 -mt-13">
             <ToastProvider placement="top-center" toastOffset={16}/>
             <div className="max-w-7xl mx-auto">
+                <div className="text-center">
+                    <h1 className="text-xl md:text-xl font-bold mb-1">
+                        <span>🔍 </span>
+                        <span
+                            className="bg-gradient-to-r from-yellow-200 via-orange-200 to-pink-300 bg-clip-text text-transparent">找到我的理想岗位
+                    </span>
+                    </h1>
+                </div>
                 {/* 搜索和筛选区域 */}
                 <div className="mb-4 bg-gray-800/50 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-gray-700">
                     <div className="flex flex-col md:flex-row gap-4 mb-4">
                         <div className="flex-1">
                             <Input
                                 aria-label="搜索职位"
-                                placeholder="搜索职位名称、公司或技能..."
+                                placeholder="输入职位名称、单位，快速定位心仪岗位"
                                 value={nameFilter}
                                 isClearable
                                 onClear={() => setNameFilter("")}
@@ -322,38 +368,74 @@ const JobPage = () => {
                                 }
                             />
                         </div>
-                        <Button
-                            className="bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium px-6 rounded-xl"
-                            radius="none"
-                            onPress={() => handleSearch({
-                                name: nameFilter,
-                                political_status: politicalStatusFilter,
-                                experience: workExperienceFilter,
-                                recruitment_target: employmentStatusFilter,
-                                education_level: educationFilter,
-                                degree_level: degreeFilter,
-                                current: current,
-                                pageSize: pageSize,
-                                major: majorFilter,
-                            })}
-                        >
-                            搜索
-                        </Button>
-                        <Button
-                            className="bg-gradient-to-r from-gray-400 via-green-500 to-red-400 hover:from-cyan-500 hover:to-purple-500 text-white font-medium px-6 rounded-xl"
-                            radius="none"
-                            onPress={onSearchByMajor}
-                        >
-                            我的专业可报
-                        </Button>
+                        <Tooltip content="精准筛选岗位，根据以下条件筛选匹配岗位" placement="top" closeDelay={0}>
+                            <Button
+                                className="bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium px-6 rounded-xl"
+                                radius="none"
+                                onPress={() => handleSearch({
+                                    name: nameFilter,
+                                    political_status: politicalStatusFilter,
+                                    experience: workExperienceFilter,
+                                    recruitment_target: employmentStatusFilter,
+                                    education_level: educationFilter,
+                                    degree_level: degreeFilter,
+                                    current: current,
+                                    pageSize: pageSize,
+                                })}
+                            >
+                                搜索
+                            </Button>
+                        </Tooltip>
+                        <Tooltip content="智能识别专业匹配岗位" placement="top" closeDelay={0}>
+                            <Button
+                                className="bg-gradient-to-r from-gray-400 via-green-500 to-red-400 hover:from-cyan-500 hover:to-purple-500 text-white font-medium px-6 rounded-xl"
+                                radius="none"
+                                onPress={onSearchByMajor}
+                                isLoading={loading}
+                            >
+                                我的专业可报
+                            </Button>
+                        </Tooltip>
                     </div>
 
                     {/* 分类筛选 */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-8 gap-3 mb-4">
+                        {/* 城市筛选 */}
+                        <Select
+                            aria-label="岗位城市"
+                            placeholder="岗位城市"
+                            isClearable
+                            selectedKeys={cityFilter ? [cityFilter] : []}
+                            onChange={(e) => setCityFilter(e.target.value || undefined)}
+                            className="w-full"
+                            classNames={{
+                                trigger: `px-3 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-nowrap ${
+                                    educationFilter
+                                        ? 'bg-cyan-900/30 border-cyan-500 text-cyan-300'
+                                        : 'bg-gray-700/50 border-gray-600 text-gray-300'
+                                }`,
+                                listbox: "bg-gray-800",
+                                listboxWrapper: "bg-gray-800",
+                                innerWrapper: "text-gray-300",
+                            }}
+                            startContent={
+                                <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
+                                     viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                </svg>
+                            }
+                        >
+                            {subCategories.city.map((item) => (
+                                <SelectItem key={item.name} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                    {item.name}
+                                </SelectItem>
+                            ))}
+                        </Select>
                         {/* 学历筛选 */}
                         <Select
-                            aria-label="学历"
-                            placeholder="学历"
+                            aria-label="学历要求"
+                            placeholder="学历要求"
                             isClearable
                             selectedKeys={educationFilter ? [educationFilter] : []}
                             onChange={(e) => setEducationFilter(e.target.value || undefined)}
@@ -367,6 +449,7 @@ const JobPage = () => {
                                 listbox: "bg-gray-800",
                                 listboxWrapper: "bg-gray-800",
                                 innerWrapper: "text-gray-300",
+                                popoverContent: "min-w-[200px]"
                             }}
                             startContent={
                                 <svg
@@ -394,8 +477,8 @@ const JobPage = () => {
 
                         {/* 学位筛选 */}
                         <Select
-                            aria-label="学位"
-                            placeholder="学位"
+                            aria-label="学位要求"
+                            placeholder="学位要求"
                             isClearable
                             selectedKeys={degreeFilter ? [degreeFilter] : []}
                             onChange={(e) => setDegreeFilter(e.target.value)}
@@ -409,6 +492,7 @@ const JobPage = () => {
                                 listbox: "bg-gray-800",
                                 listboxWrapper: "bg-gray-800",
                                 innerWrapper: "text-gray-300",
+                                popoverContent: "min-w-[220px]"
                             }}
                             startContent={
                                 <svg
@@ -561,6 +645,7 @@ const JobPage = () => {
                                 listbox: "bg-gray-800",
                                 listboxWrapper: "bg-gray-800",
                                 innerWrapper: "text-gray-300",
+                                popoverContent: "min-w-[400px]"
                             }}
                             startContent={
                                 <svg
@@ -621,42 +706,42 @@ const JobPage = () => {
                         </Select>
 
                         {/* 招录人数筛选 */}
-                        <Select
-                            aria-label="招录人数"
-                            placeholder="招录人数"
-                            isClearable
-                            selectedKeys={recruitmentCountFilter ? [recruitmentCountFilter] : []}
-                            onChange={(e) => setRecruitmentCountFilter(e.target.value)}
-                            className="w-full"
-                            classNames={{
-                                trigger: `px-3 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-nowrap ${
-                                    recruitmentCountFilter
-                                        ? 'bg-cyan-900/30 border-cyan-500 text-cyan-300'
-                                        : 'bg-gray-700/50 border-gray-600 text-gray-300'
-                                }`,
-                                listbox: "bg-gray-800",
-                                listboxWrapper: "bg-gray-800",
-                                innerWrapper: "text-gray-300",
-                            }}
-                            startContent={
-                                <svg
-                                    className={`w-4 h-4 ${recruitmentCountFilter ? 'text-cyan-400' : 'text-gray-500'}`}
-                                    fill="none"
-                                    stroke="currentColor"
-                                    viewBox="0 0 24 24"
-                                    xmlns="http://www.w3.org/2000/svg"
-                                >
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                          d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
-                                </svg>
-                            }
-                        >
-                            {subCategories.recruitmentCount.map((item) => (
-                                <SelectItem key={item.name} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
-                                    {item.name}
-                                </SelectItem>
-                            ))}
-                        </Select>
+                        {/*<Select*/}
+                        {/*    aria-label="招录人数"*/}
+                        {/*    placeholder="招录人数"*/}
+                        {/*    isClearable*/}
+                        {/*    selectedKeys={recruitmentCountFilter ? [recruitmentCountFilter] : []}*/}
+                        {/*    onChange={(e) => setRecruitmentCountFilter(e.target.value)}*/}
+                        {/*    className="w-full"*/}
+                        {/*    classNames={{*/}
+                        {/*        trigger: `px-3 py-2 rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-nowrap ${*/}
+                        {/*            recruitmentCountFilter*/}
+                        {/*                ? 'bg-cyan-900/30 border-cyan-500 text-cyan-300'*/}
+                        {/*                : 'bg-gray-700/50 border-gray-600 text-gray-300'*/}
+                        {/*        }`,*/}
+                        {/*        listbox: "bg-gray-800",*/}
+                        {/*        listboxWrapper: "bg-gray-800",*/}
+                        {/*        innerWrapper: "text-gray-300",*/}
+                        {/*    }}*/}
+                        {/*    startContent={*/}
+                        {/*        <svg*/}
+                        {/*            className={`w-4 h-4 ${recruitmentCountFilter ? 'text-cyan-400' : 'text-gray-500'}`}*/}
+                        {/*            fill="none"*/}
+                        {/*            stroke="currentColor"*/}
+                        {/*            viewBox="0 0 24 24"*/}
+                        {/*            xmlns="http://www.w3.org/2000/svg"*/}
+                        {/*        >*/}
+                        {/*            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}*/}
+                        {/*                  d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>*/}
+                        {/*        </svg>*/}
+                        {/*    }*/}
+                        {/*>*/}
+                        {/*    {subCategories.recruitmentCount.map((item) => (*/}
+                        {/*        <SelectItem key={item.name} classNames={{base: "text-gray-300 hover:bg-gray-700"}}>*/}
+                        {/*            {item.name}*/}
+                        {/*        </SelectItem>*/}
+                        {/*    ))}*/}
+                        {/*</Select>*/}
                     </div>
 
                     {/* 职位列表 */}
@@ -754,28 +839,28 @@ const JobPage = () => {
                                             </Button>
                                         </Tooltip>
 
-                                        <Tooltip content="添加对比" placement="top" color="secondary">
-                                            <Button
-                                                isIconOnly
-                                                className="bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-lg min-w-[40px]"
-                                                radius="none"
-                                                onPress={() => handleCompare(job.id)}
-                                            >
-                                                <svg
-                                                    className={`w-5 h-5 ${comparedJobs.includes(job.id) ? 'fill-current' : ''}`}
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    viewBox="0 0 24 24"
-                                                >
-                                                    <path
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                        strokeWidth={2}
-                                                        d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"
-                                                    />
-                                                </svg>
-                                            </Button>
-                                        </Tooltip>
+                                        {/*<Tooltip content="添加对比" placement="top" color="secondary">*/}
+                                        {/*    <Button*/}
+                                        {/*        isIconOnly*/}
+                                        {/*        className="bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-lg min-w-[40px]"*/}
+                                        {/*        radius="none"*/}
+                                        {/*        onPress={() => handleCompare(job.id)}*/}
+                                        {/*    >*/}
+                                        {/*        <svg*/}
+                                        {/*            className={`w-5 h-5 ${comparedJobs.includes(job.id) ? 'fill-current' : ''}`}*/}
+                                        {/*            fill="none"*/}
+                                        {/*            stroke="currentColor"*/}
+                                        {/*            viewBox="0 0 24 24"*/}
+                                        {/*        >*/}
+                                        {/*            <path*/}
+                                        {/*                strokeLinecap="round"*/}
+                                        {/*                strokeLinejoin="round"*/}
+                                        {/*                strokeWidth={2}*/}
+                                        {/*                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"*/}
+                                        {/*            />*/}
+                                        {/*        </svg>*/}
+                                        {/*    </Button>*/}
+                                        {/*</Tooltip>*/}
 
                                         <Button
                                             className="flex-1 bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl"
@@ -794,8 +879,10 @@ const JobPage = () => {
                     {/* 分页 */}
                     <div className="flex justify-center -mb-3">
                         <Pagination
-                            total={5}
+                            total={Math.ceil(total / pageSize)}
+                            dotsJump={5}
                             initialPage={1}
+                            onChange={(page) => setCurrent(page)}
                             classNames={{
                                 wrapper: "gap-2",
                                 item: "w-10 h-10 rounded-full bg-gray-800 text-gray-300 hover:bg-cyan-600 hover:text-white",
@@ -903,11 +990,15 @@ const JobPage = () => {
                     {(onClose) => (
                         <>
                             <ModalHeader className="flex flex-col gap-1 text-center">
-                                <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
-                                    完善个人资料
+                                <h3 className="text-2xl font-bold">
+                                    <span>🎯 </span>
+                                    <span
+                                        className=" bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+                                    让推荐更懂你
+                                </span>
                                 </h3>
                                 <p className="text-gray-400 text-sm mt-2">
-                                    为了给您提供更精准的职位推荐，请完善个人资料
+                                    补充个人资料，解锁专属岗位匹配与分析服务
                                 </p>
                             </ModalHeader>
                             <ModalBody>
@@ -920,9 +1011,16 @@ const JobPage = () => {
                                                   d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
                                         </svg>
                                     </div>
-                                    <p className="text-gray-300 text-center mb-4">
-                                        完善资料后可享受以下功能：
-                                    </p>
+                                    <div
+                                        className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 text-start mb-4">
+                                        <p className="text-lg font-medium mb-2">
+                                            为你量身定制的职位推荐正在等待！
+                                        </p>
+                                        <p className="text-sm text-gray-400">
+                                            完善资料后将立即获得以下专属功能：
+                                        </p>
+                                    </div>
+
                                     <ul className="space-y-3 w-full max-w-xs">
                                         <li className="flex items-center text-gray-400">
                                             <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
@@ -930,7 +1028,7 @@ const JobPage = () => {
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                       d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                             </svg>
-                                            智能职位匹配推荐
+                                            🔍 智能匹配最适合你的岗位
                                         </li>
                                         <li className="flex items-center text-gray-400">
                                             <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
@@ -938,7 +1036,7 @@ const JobPage = () => {
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                       d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                             </svg>
-                                            专业可报岗位筛选
+                                            🎓 自动筛选“你的专业可报”职位
                                         </li>
                                         <li className="flex items-center text-gray-400">
                                             <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
@@ -946,18 +1044,45 @@ const JobPage = () => {
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                       d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                             </svg>
-                                            个性化求职分析报告
+                                            📊 获取个性化求职分析报告
                                         </li>
                                     </ul>
+                                    <div
+                                        className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 text-center mt-10 font-bold">
+                                        只需1分钟，开启更高效的求职体验！
+                                    </div>
+
                                 </div>
                             </ModalBody>
                             <ModalFooter className="flex flex-col gap-3">
+                                {/* 进度条部分 */}
+                                <div className="w-full">
+                                    <div className="flex justify-between items-center mb-1">
+                                        <span className="text-sm text-gray-400">资料完善进度</span>
+                                        <span
+                                            className="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500">
+                                            30%
+                                        </span>
+                                    </div>
+                                    <div className="w-full bg-gray-700 rounded-full h-2">
+                                        <div
+                                            className="bg-gradient-to-r from-red-500 to-orange-500 h-2 rounded-full transition-all duration-500 ease-out"
+                                            style={{width: '30%'}}
+                                        ></div>
+                                    </div>
+                                    <div className="mt-1 text-right">
+                                        <span className="text-xs text-red-400 font-bold animate-pulse">
+                                            ⏰ 仅需1分钟，但价值巨大！
+                                        </span>
+                                    </div>
+                                </div>
+
                                 <Button
                                     className="w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl py-3"
                                     radius="none"
                                     onPress={handleCompleteProfile}
                                 >
-                                    去完善资料
+                                    立即完善
                                 </Button>
                                 <Button
                                     className="w-full bg-gray-700 hover:bg-gray-600 text-gray-300 font-medium rounded-xl py-3"
@@ -965,9 +1090,10 @@ const JobPage = () => {
                                     variant="flat"
                                     onPress={onClose}
                                 >
-                                    稍后再说
+                                    跳过，稍后再说
                                 </Button>
                             </ModalFooter>
+
                         </>
                     )}
                 </ModalContent>

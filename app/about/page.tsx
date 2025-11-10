@@ -52,12 +52,11 @@ export default function AboutPage() {
                                               d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
                                     </svg>
                                 </div>
-                                <h3 className="text-xl font-bold text-white">我们的使命</h3>
+                                <h3 className="text-xl font-bold text-white">🎯 我们的使命</h3>
                             </div>
 
                             <p className="text-gray-300">
-                                通过创新的技术解决方案，赋能每一个用户和企业，
-                                让复杂的技术变得简单易用，推动数字化转型进程。
+                                用技术赋能每一位求职者，让职业选择更智能、更高效
                             </p>
                         </CardBody>
                     </Card>
@@ -75,43 +74,57 @@ export default function AboutPage() {
                                               d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                     </svg>
                                 </div>
-                                <h3 className="text-xl font-bold text-white">我们的愿景</h3>
+                                <h3 className="text-xl font-bold text-white">🌍 我们的愿景</h3>
                             </div>
 
                             <p className="text-gray-300">
-                                成为行业领先的技术服务商，构建可持续发展的生态系统，
-                                为全球用户提供最优质的产品和服务体验。
+                                打造领先的智能选岗平台，推动数字化人才匹配生态的可持续发展
                             </p>
                         </CardBody>
                     </Card>
                 </div>
-
-                {/* 团队介绍 */}
                 <Card
-                    className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 border border-gray-700 rounded-2xl backdrop-blur-lg shadow-2xl">
-                    <CardBody className="p-2">
-                        <h2 className="text-2xl font-bold text-white mb-6 text-center">核心团队</h2>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                            {[1, 2, 3, 4].map((item) => (
-                                <div key={item} className="text-center">
-                                    <div className="mx-auto mb-4 relative">
-                                        <div
-                                            className="w-20 h-20 rounded-full bg-gradient-to-r from-cyan-600 to-purple-600 p-1 mx-auto">
-                                            <div
-                                                className="bg-gray-800 rounded-full w-full h-full flex items-center justify-center">
-                                                <svg className="w-10 h-10 text-gray-400" fill="none"
-                                                     stroke="currentColor" viewBox="0 0 24 24"
-                                                     xmlns="http://www.w3.org/2000/svg">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                                          d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                                                </svg>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <h4 className="font-semibold text-white">团队成员 {item}</h4>
-                                    <p className="text-gray-400 text-sm">职位名称</p>
+                    className="bg-gradient-to-br from-gray-800/50 to-gray-900/50 border border-gray-700 rounded-2xl backdrop-blur-lg shadow-2xl mb-6">
+                    <CardBody className="p-8">
+                        <div className="text-center mb-6">
+                            <h2 className="text-2xl font-bold text-white mb-3 flex items-center justify-center">
+                                <span className="mr-2">📬</span> 联系我们
+                            </h2>
+                            <p className="text-gray-300">如有合作或建议，欢迎通过以下方式与我们联系：</p>
+                        </div>
+
+                        <div className="flex flex-col sm:flex-row justify-center gap-6">
+                            <div
+                                className="flex items-center bg-gray-700/50 rounded-xl p-4 hover:bg-gray-700 transition-colors">
+                                <div
+                                    className="w-10 h-10 rounded-lg bg-cyan-900/30 flex items-center justify-center mr-3">
+                                    <svg className="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/>
+                                    </svg>
                                 </div>
-                            ))}
+                                <div>
+                                    <p className="text-gray-400 text-sm">客服微信</p>
+                                    <p className="text-white font-medium">青云客服助手</p>
+                                </div>
+                            </div>
+
+                            <div
+                                className="flex items-center bg-gray-700/50 rounded-xl p-4 hover:bg-gray-700 transition-colors">
+                                <div
+                                    className="w-10 h-10 rounded-lg bg-purple-900/30 flex items-center justify-center mr-3">
+                                    <svg className="w-5 h-5 text-purple-400" fill="none" stroke="currentColor"
+                                         viewBox="0 0 24 24">
+                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                              d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p className="text-gray-400 text-sm">邮箱</p>
+                                    <p className="text-white font-medium">support@gongkao.me</p>
+                                </div>
+                            </div>
                         </div>
                     </CardBody>
                 </Card>

@@ -7,7 +7,7 @@ import Router from 'next/router';
 import {Modal, ModalBody, ModalContent, ModalFooter, ModalHeader} from "@heroui/modal";
 import Markdown from "markdown-to-jsx";
 import userService from "@/service/userService";
-import { getUserInfoSync, useUserActions } from "@/store/userStore";
+import { getUserInfoSync } from "@/store/userStore";
 import {Spinner} from "@heroui/spinner";
 import QRCode from "qrcode";
 
@@ -17,7 +17,6 @@ const LoginPage = () => {
     const [modalVisible, setModalVisible] = useState<boolean>(false);
     const [modalContent, setModalContent] = useState<string>("");
     const [modalTitle, setModalTitle] = useState<string>("");
-    const { updateUserInfo } = useUserActions();
     const [qrCodeValue, setQrCodeValue] = useState<string>("");
     const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>(""); // 新增用于存储二维码数据 URL
     const [loading, setLoading] = useState<boolean>(true);
@@ -74,15 +73,6 @@ const LoginPage = () => {
 
             if (res.code === 0) {
                 setLoginStatus("success");
-                updateUserInfo({
-                    id: res.data.id,
-                    source: source,
-                    avatar: res.data.avatar,
-                    nick_name: res.data.nick_name,
-                    gender: res.data.gender,
-                    open_id: res.data.open_id,
-                    status: res.data.status,
-                });
                 clearInterval(interval);
                 // 登录成功后的跳转逻辑
                 setTimeout(() => {
@@ -92,7 +82,7 @@ const LoginPage = () => {
         }, 1000);
 
         return () => clearInterval(interval);
-    }, [qrCodeValue, updateUserInfo]);
+    }, [qrCodeValue]);
 
     const handleRefresh = () => {
         setLoginStatus("pending");

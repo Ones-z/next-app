@@ -9,7 +9,6 @@ import {
     NavbarMenuItem,
 } from "@heroui/navbar";
 import { useEffect, useState } from 'react';
-import {Button} from "@heroui/button";
 // import {Kbd} from "@heroui/kbd";
 import {Link} from "@heroui/link";
 // import {Input} from "@heroui/input";
@@ -33,6 +32,8 @@ import {
 } from "@/components/icons";
 import {Avatar} from "@heroui/react";
 import {useRouter} from 'next/navigation';
+import {Modal, ModalContent, ModalHeader, ModalBody, ModalFooter, Button} from "@heroui/react";
+import {Image} from "@heroui/image";
 
 
 export const Navbar = () => {
@@ -41,19 +42,25 @@ export const Navbar = () => {
     const [userInfo, setUserInfo] = useState<any>(null);
     const [isClient, setIsClient] = useState(false);
     const [isMounted, setIsMounted] = useState(false);
+    const [isModalOpen, setIsModalOpen] = useState(false);
 
+    const openModal = () => {
+        setIsModalOpen(true);
+    };
+
+    const closeModal = () => {
+        setIsModalOpen(false);
+    };
     useEffect(() => {
         setIsMounted(true);
     }, []);
 
-    const isLoggedIn = isClient && !!userInfo
-
-
     useEffect(() => {
-        // 确保只在客户端执行
-        setUserInfo(getUserInfoSync());
         setIsClient(true);
+        setUserInfo(getUserInfoSync());
     }, []);
+
+    const isLoggedIn = isClient && !!userInfo
 
     // const searchInput = (
     //     <Input
@@ -128,7 +135,7 @@ export const Navbar = () => {
                     {/*<Link isExternal aria-label="Github" href={siteConfig.links.github}>*/}
                     {/*    <GithubIcon className="text-default-500"/>*/}
                     {/*</Link>*/}
-                    <Link isExternal aria-label="QQ" href={siteConfig.links.qq}>
+                    <Link isExternal aria-label="WX" onPress={openModal}>
                         <WXIcon/>
                     </Link>
                     {/*<ThemeSwitch/>*/}
@@ -254,21 +261,7 @@ export const Navbar = () => {
                                     >
                                         <div className="flex items-center">
                                             <span className="mr-2 text-default-500">❤️</span>
-                                            <span>收藏中心</span>
-                                        </div>
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
-                                             fill="currentColor" viewBox="0 0 16 16">
-                                            <path fillRule="evenodd"
-                                                  d="M4.646 1.646a.5.5 0 0 1 .708 0l6 6a.5.5 0 0 1 0 .708l-6 6a.5.5 0 0 1-.708-.708L10.293 8 4.646 2.354a.5.5 0 0 1 0-.708z"/>
-                                        </svg>
-                                    </Link>
-                                    <Link
-                                        href="/compare"
-                                        className="text-sm py-2.5 px-3 hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 rounded-lg transition-all duration-300 flex items-center justify-between bg-gradient-to-r from-blue-400/10 to-purple-500/10"
-                                    >
-                                        <div className="flex items-center">
-                                            <span className="mr-2 text-default-500">🔄</span>
-                                            <span>对比中心</span>
+                                            <span>收藏与对比</span>
                                         </div>
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
                                              fill="currentColor" viewBox="0 0 16 16">
@@ -319,6 +312,28 @@ export const Navbar = () => {
                 </Link>
                 <ThemeSwitch/>
                 <NavbarMenuToggle/>
+                <Modal isOpen={isModalOpen} onClose={closeModal} size="lg">
+                    <ModalContent>
+                        <ModalHeader className="flex flex-col gap-1">扫码加入交流群</ModalHeader>
+                        <ModalBody>
+                            <div className="flex justify-center">
+                                <Image
+                                    alt="交流群二维码"
+                                    className="w-full max-w-xs object-contain"
+                                    src="/wechat.jpg" // 替换为实际的二维码图片路径
+                                />
+                            </div>
+                            <p className="text-center text-default-500 mt-2">
+                                扫码加入青云选岗交流群，获取最新资讯和使用技巧
+                            </p>
+                        </ModalBody>
+                        <ModalFooter>
+                            <Button color="primary" onPress={closeModal}>
+                                关闭
+                            </Button>
+                        </ModalFooter>
+                    </ModalContent>
+                </Modal>
             </NavbarContent>
 
             <NavbarMenu>

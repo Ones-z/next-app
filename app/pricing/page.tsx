@@ -23,39 +23,37 @@ const MembershipPage = () => {
             price: '0',
             period: '/ 月',
             features: [
-                '浏览所有考试公告',
-                '浏览所有职位信息',
-                '最多收藏6个岗位',
-                '最多添加对比6个岗位',
-                '最多一次对比2个岗位'
+                '浏览全部考试公告与职位信息',
+                '收藏岗位上限：6个',
+                '添加对比岗位上限：6个',
+                '每次最多对比2个岗位'
             ],
             popular: false
         },
         {
             id: 'standard',
-            name: '标准会员',
+            name: '标准会员（推荐）',
             price: '29.9',
             period: '/ 月',
             features: [
-                '无限制收藏岗位',
-                '无限制添加对比岗位',
-                '最多一次对比4个岗位',
-                '我的专业可报',
-                '一键智能职位推荐',
-                '最多下载智能分析报告10次'
+                '岗位收藏与对比无限制',
+                '每次最多对比4个岗位',
+                '智能识别“我的专业可报”岗位',
+                '一键获取个性化职位推荐',
+                '每月最多下载智能分析报告10次',
             ],
             popular: true
         },
         {
             id: 'advanced',
-            name: '高级会员',
+            name: '高级会员（全能版）',
             price: '109.9',
             period: '/ 月',
             features: [
-                '无限次下载智能分析报告',
-                '优享AI分析工具',
-                '专家一对一求职指导',
-                '24小时专属客服',
+                '智能分析报告无限下载',
+                '解锁AI深度分析工具',
+                '专家一对一职业辅导',
+                '24小时专属客服支持',
             ],
             popular: false
         }
@@ -73,11 +71,15 @@ const MembershipPage = () => {
             <div className="max-w-7xl mx-auto -mt-6">
                 {/* 页面标题 */}
                 <div className="text-center mb-10">
-                    <h1 className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-yellow-200 via-orange-200 to-pink-500 bg-clip-text text-transparent mb-4">
-                        选择适合你的会员套餐
+                    <h1 className="text-3xl md:text-4xl font-bold mb-4">
+                        <span>🎯 </span>
+                        <span
+                            className="bg-gradient-to-r from-yellow-200 via-orange-200 to-pink-300 bg-clip-text text-transparent">
+                        选择专属会员方案
+                    </span>
                     </h1>
                     <p className="text-lg max-w-2xl mx-auto bg-gradient-to-r from-cyan-400 via-purple-400 to-pink-400 bg-clip-text text-transparent animate-pulse">
-                        解锁更多求职特权，加速您的职业发展
+                        激活智能求职引擎，让职业发展快人一步
                     </p>
                 </div>
 
@@ -127,8 +129,8 @@ const MembershipPage = () => {
                                         {plan.id !== 'free' && (
                                             <div className="flex flex-col ml-10">
                                                 <span
-                                                    className="text-xl text-gray-500 line-through">¥ {(parseFloat(plan.price) * 1.2).toFixed(1)} / 月</span>
-                                                <span className="text-xs text-green-400">省 10元 / 月</span>
+                                                    className="text-xl text-gray-500 line-through">原价¥ {(parseFloat(plan.price) * 1.2).toFixed(1)}</span>
+                                                <span className="text-xs text-green-400">立省 10元</span>
                                             </div>
                                         )}
                                     </div>
@@ -157,13 +159,16 @@ const MembershipPage = () => {
 
                                 <div className="mb-2">
                                     {plan.id === 'free' && (
-                                        <p className="text-gray-400 text-sm mb-4">您当前享有以下基础求职特权：</p>
+                                        <div>
+                                            <p className="text-gray-400 text-sm mb-4">🆓 免费会员（已启用） </p>
+                                            <p className="text-gray-400 text-sm mb-4">基础功能助你初步探索理想岗位：</p>
+                                        </div>
                                     )}
                                     {plan.id === 'standard' && (
-                                        <p className="text-gray-400 text-sm mb-4">在免费会员基础上，您还将享有以下特权：</p>
+                                        <p className="text-gray-400 text-sm mb-4">在免费功能基础上，解锁以下进阶特权：</p>
                                     )}
                                     {plan.id === 'advanced' && (
-                                        <p className="text-gray-400 text-sm mb-4">在标准会员基础上，您还将享有以下高级特权：</p>
+                                        <p className="text-gray-400 text-sm mb-4">在标准会员基础上，尊享高级服务：</p>
                                     )}
                                 </div>
 
@@ -199,24 +204,24 @@ const MembershipPage = () => {
                             <TableBody>
                                 <TableRow className="border-b border-gray-700/50">
                                     <TableCell className="py-4 text-gray-300">浏览所有考试公告</TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none"
+                                    <TableCell className="py-4 text-cyan-400">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none"
                                              stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M5 13l4 4L19 7"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none"
+                                    <TableCell className="py-4 text-cyan-400">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none"
                                              stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M5 13l4 4L19 7"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none"
+                                    <TableCell className="py-4 text-cyan-400">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none"
                                              stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -226,24 +231,24 @@ const MembershipPage = () => {
                                 </TableRow>
                                 <TableRow className="border-b border-gray-700/50">
                                     <TableCell className="py-4 text-gray-300">浏览所有职位信息</TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none"
+                                    <TableCell className="py-4 text-cyan-400">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none"
                                              stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M5 13l4 4L19 7"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none"
+                                    <TableCell className="py-4 text-cyan-400">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none"
                                              stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M5 13l4 4L19 7"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none"
+                                    <TableCell className="py-4 text-cyan-400">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none"
                                              stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -253,40 +258,40 @@ const MembershipPage = () => {
                                 </TableRow>
                                 <TableRow className="border-b border-gray-700/50">
                                     <TableCell className="py-4 text-gray-300">收藏岗位数量</TableCell>
-                                    <TableCell className="py-4 text-center text-gray-400">6个</TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">无限制</TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">无限制</TableCell>
+                                    <TableCell className="py-4 text-gray-400">6个</TableCell>
+                                    <TableCell className="py-4  text-cyan-400">无限制</TableCell>
+                                    <TableCell className="py-4  text-cyan-400">无限制</TableCell>
                                 </TableRow>
                                 <TableRow className="border-b border-gray-700/50">
                                     <TableCell className="py-4 text-gray-300">添加对比岗位数量</TableCell>
-                                    <TableCell className="py-4 text-center text-gray-400">6个</TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">无限制</TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">无限制</TableCell>
+                                    <TableCell className="py-4 text-gray-400">6个</TableCell>
+                                    <TableCell className="py-4 text-cyan-400">无限制</TableCell>
+                                    <TableCell className="py-4  text-cyan-400">无限制</TableCell>
                                 </TableRow>
                                 <TableRow className="border-b border-gray-700/50">
                                     <TableCell className="py-4 text-gray-300">一次对比岗位数量</TableCell>
-                                    <TableCell className="py-4 text-center text-gray-400">2个</TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">4个</TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">4个</TableCell>
+                                    <TableCell className="py-4 text-gray-400">2个</TableCell>
+                                    <TableCell className="py-4  text-cyan-400">4个</TableCell>
+                                    <TableCell className="py-4  text-cyan-400">4个</TableCell>
                                 </TableRow>
                                 <TableRow className="border-b border-gray-700/50">
                                     <TableCell className="py-4 text-gray-300">我的专业可报</TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-gray-600 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M6 18L18 6M6 6l12 12"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M5 13l4 4L19 7"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M5 13l4 4L19 7"/>
@@ -295,22 +300,22 @@ const MembershipPage = () => {
                                 </TableRow>
                                 <TableRow className="border-b border-gray-700/50">
                                     <TableCell className="py-4 text-gray-300">智能职位推荐</TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-gray-600 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M6 18L18 6M6 6l12 12"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M5 13l4 4L19 7"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M5 13l4 4L19 7"/>
@@ -319,34 +324,34 @@ const MembershipPage = () => {
                                 </TableRow>
                                 <TableRow className="border-b border-gray-700/50">
                                     <TableCell className="py-4 text-gray-300">智能分析报告下载</TableCell>
-                                    <TableCell className="py-4 text-center text-gray-400">
-                                        <svg className="w-5 h-5 text-gray-600 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4 text-gray-400">
+                                        <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M6 18L18 6M6 6l12 12"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">10次/月</TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">无限次</TableCell>
+                                    <TableCell className="py-4 text-cyan-400">10次/月</TableCell>
+                                    <TableCell className="py-4 text-cyan-400">无限次</TableCell>
                                 </TableRow>
                                 <TableRow className="border-b border-gray-700/50">
                                     <TableCell className="py-4 text-gray-300">优享AI分析工具</TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-gray-600 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M6 18L18 6M6 6l12 12"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-gray-600 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M6 18L18 6M6 6l12 12"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M5 13l4 4L19 7"/>
@@ -355,22 +360,22 @@ const MembershipPage = () => {
                                 </TableRow>
                                 <TableRow>
                                     <TableCell className="py-4 text-gray-300">专家一对一求职指导</TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-gray-600 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M6 18L18 6M6 6l12 12"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-gray-600 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M6 18L18 6M6 6l12 12"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center">
-                                        <svg className="w-5 h-5 text-cyan-500 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4">
+                                        <svg className="w-5 h-5 text-cyan-500" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M5 13l4 4L19 7"/>
@@ -379,15 +384,15 @@ const MembershipPage = () => {
                                 </TableRow>
                                 <TableRow>
                                     <TableCell className="py-4 text-gray-300">专属客服支持</TableCell>
-                                    <TableCell className="py-4 text-center text-gray-400">
-                                        <svg className="w-5 h-5 text-gray-600 mx-auto" fill="none" stroke="currentColor"
+                                    <TableCell className="py-4  text-gray-400">
+                                        <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor"
                                              viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                                                   d="M6 18L18 6M6 6l12 12"/>
                                         </svg>
                                     </TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">优先</TableCell>
-                                    <TableCell className="py-4 text-center text-cyan-400">24小时专属</TableCell>
+                                    <TableCell className="py-4 text-cyan-400">优先</TableCell>
+                                    <TableCell className="py-4  text-cyan-400">24小时专属</TableCell>
                                 </TableRow>
                             </TableBody>
                         </Table>
@@ -396,26 +401,30 @@ const MembershipPage = () => {
 
                 {/* 常见问题 */}
                 <div className="bg-gray-800/50 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-gray-700">
-                    <h2 className="text-2xl font-bold text-white mb-6 text-center">常见问题</h2>
+                    <h2 className="text-2xl font-bold text-white mb-6 text-center">❓ 常见问题解答</h2>
                     <div className="space-y-4">
                         <div className="bg-gray-700/30 rounded-xl p-4">
-                            <h3 className="text-lg font-semibold text-cyan-400 mb-2">会员服务如何收费？</h3>
+                            <h3 className="text-lg font-semibold text-cyan-400 mb-2">Q：会员服务如何收费？</h3>
                             <p className="text-gray-400">
-                                我们的会员服务按月收费，您可以随时取消订阅。所有费用将在订阅时通过您选择的支付方式扣除。
+                                A：会员按月计费，支持随时取消，费用将通过您选择的支付方式自动扣除。
                             </p>
                         </div>
                         <div className="bg-gray-700/30 rounded-xl p-4">
-                            <h3 className="text-lg font-semibold text-cyan-400 mb-2">如何升级或降级会员计划？</h3>
+                            <h3 className="text-lg font-semibold text-cyan-400 mb-2">Q：如何升级或降级会员计划？</h3>
                             <p className="text-gray-400">
-                                您可以在会员中心随时更改您的会员计划。升级将立即生效，差额费用将按比例计算；
-                                降级将在当前计费周期结束后生效。
+                                A：您可在会员中心随时更改套餐。升级立即生效，费用按比例计算；降级将在当前计费周期结束后生效。
                             </p>
                         </div>
                         <div className="bg-gray-700/30 rounded-xl p-4">
-                            <h3 className="text-lg font-semibold text-cyan-400 mb-2">会员服务有试用期吗？</h3>
+                            <h3 className="text-lg font-semibold text-cyan-400 mb-2">Q：是否提供试用期？</h3>
                             <p className="text-gray-400">
-                                是的，我们为新用户提供7天免费试用期。在试用期内，您可以体验所有高级功能，
-                                试用期结束后将按您选择的计划收费。
+                                A：是的，新用户可享3天免费试用高级会员功能，试用期结束后将按所选套餐自动续费。
+                            </p>
+                        </div>
+                        <div className="bg-gray-700/30 rounded-xl p-4">
+                            <h3 className="text-lg font-semibold text-cyan-400 mb-2">Q：是否支持退款？</h3>
+                            <p className="text-gray-400">
+                                A：已开通会员服务，则不支持退款，请在开通前确认所选套餐是否符合您的需求。建议您在试用期内充分体验功能，确认套餐是否符合需求。如遇特殊情况，请联系在线客服协助处理。
                             </p>
                         </div>
                     </div>
@@ -541,27 +550,57 @@ const MembershipPage = () => {
                                         </div>
                                     </div>
 
-                                    {/* 下部分：支付二维码 */}
                                     <div className="p-6">
-                                        <div className="flex items-start gap-4">
-                                            <div className="flex-shrink-0">
-                                                <img src="https://via.placeholder.com/150" alt="QR Code"
-                                                     className="w-32 h-32"/>
-                                            </div>
-                                            <div className="flex-1">
-                                                <div className="flex items-center gap-2 mb-2">
-                                                        <span
-                                                            className="text-lg font-bold text-gray-900">支付：¥{selectedPlanId === '连续包年' ? '0.9' : selectedPlanId === '连续包月' ? '30' : '68'}</span>
+                                        <div className="flex flex-col items-center gap-6">
+                                            <div className="text-center">
+                                                <div className="flex items-center justify-center gap-2 mb-4">
+                                                    <span className="text-2xl font-bold text-gray-900">
+                                                      支付：¥{selectedPlanId === '连续包年' ? '199.9' : selectedPlanId === '连续包月' ? '29.9' : '79.9'}
+                                                    </span>
+                                                    {selectedPlanId && (
+                                                        <span className="text-sm text-gray-500 line-through">
+                                                            原价¥{selectedPlanId === '连续包年' ? '588' : selectedPlanId === '连续包月' ? '39.9' : '147'}
+                                                          </span>
+                                                    )}
                                                 </div>
-                                                <div className="text-sm text-gray-600 mb-2">
-                                            <span className="inline-flex items-center gap-1">
-                                                <svg className="w-4 h-4 text-blue-500" fill="none" stroke="currentColor"
-                                                     viewBox="0 0 24 24">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                                          d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                                                </svg>
-                                                支付宝扫码开通
-                                            </span>
+
+                                                <p className="text-gray-600 mb-2">
+                                                    {selectedPlanId === '连续包年'
+                                                        ? '¥0.6/天，节省 ¥388.1'
+                                                        : selectedPlanId === '连续包月'
+                                                            ? '¥1/天，节省 ¥10'
+                                                            : '¥0.9/天，节省 ¥67.1'}
+                                                </p>
+                                            </div>
+
+                                            <Button
+                                                className="w-full max-w-xs bg-gradient-to-r from-blue-500 to-purple-600 hover:from-blue-600 hover:to-purple-700 text-white font-bold py-4 rounded-xl shadow-lg transform transition hover:scale-105 duration-300"
+                                                size="lg"
+                                                onPress={() => {
+                                                    // 这里添加支付逻辑
+                                                    console.log('开始支付流程');
+                                                }}
+                                            >
+                                                <div className="flex items-center justify-center gap-2">
+                                                    <svg className="w-5 h-5" fill="none" stroke="currentColor"
+                                                         viewBox="0 0 24 24">
+                                                        <path strokeLinecap="round" strokeLinejoin="round"
+                                                              strokeWidth={2}
+                                                              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                                    </svg>
+                                                    <span>立即支付</span>
+                                                </div>
+                                            </Button>
+
+                                            <div className="text-center">
+                                                <div className="text-xs text-gray-500 mb-2">
+        <span className="inline-flex items-center gap-1">
+          <svg className="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                  d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          安全支付保障
+        </span>
                                                 </div>
                                                 <div className="text-xs text-gray-500">
                                                     支付即视为您已同意 <a href="#"
@@ -570,6 +609,7 @@ const MembershipPage = () => {
                                             </div>
                                         </div>
                                     </div>
+
                                 </div>
                             </div>
                         </ModalBody>

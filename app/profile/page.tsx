@@ -1,200 +1,591 @@
-// app/profile/page.tsx
+// components/Profile.tsx
 "use client"
-import React, { useState ,useEffect} from 'react';
-import { Card, CardBody } from "@heroui/card";
-import { Button } from "@heroui/button";
-import {useRouter} from "next/navigation"
-import {getUserInfoSync} from "@/store/userStore";
+import queryService from "@/service/queryService";
+import userService from "@/service/userService";
+import type {Majors, UserProfile} from "@/types/entity";
+import {getUserInfoSync, useUserActions} from "@/store/userStore";
+import {CloseOutlined, EditOutlined, SaveOutlined} from "@ant-design/icons";
+import {
+    Button,
+    Card,
+    Cascader,
+    Col,
+    ConfigProvider,
+    DatePicker,
+    Form,
+    Input,
+    Row,
+    Select,
+    Typography,
+    message,
+} from "antd";
+import locale from "antd/locale/zh_CN";
+import dayjs from "dayjs";
+import "dayjs/locale/zh-cn";
+import {useEffect, useState} from "react";
+import {useRouter} from "next/navigation";
 
-const ProfilePage = () => {
-  const [activeTab, setActiveTab] = useState('profile');
-  const Router = useRouter();
+dayjs.locale("zh-cn");
 
-  // 模拟用户数据
-  const userData = {
-    name: "张三",
-    email: "zhangsan@example.com",
-    avatar: "/avatar.jpg",
-    joinDate: "2023-01-15",
-    lastLogin: "2024-01-15 14:30",
-    bio: "前端开发工程师，热爱技术和开源项目。",
-    location: "北京",
-    website: "https://zhangsan.dev"
-  };
+const {Title, Text} = Typography;
+const {Option} = Select;
 
-  const menuItems = [
-    { id: 'profile', label: '个人信息' },
-    { id: 'security', label: '安全设置' },
-    { id: 'notifications', label: '通知设置' },
-    { id: 'billing', label: '账单信息' }
-  ];
+export default function ProfilePage() {
+    const [form] = Form.useForm();
+    const Router = useRouter();
+    const [messageApi, contextHolder] = message.useMessage();
+    const [userInfo, setUserInfo] = useState<UserProfile | null>(null);
+    const [isEditing, setIsEditing] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const {uuid} = getUserInfoSync();
+    const {updateUserInfo} = useUserActions();
+    const [undergraduateMajors, setUndergraduateMajors] = useState<Majors[]>([]);
+    const [postgraduateMajors, setPostgraduateMajors] = useState<Majors[]>([]);
+    const [showRecommendModal, setShowRecommendModal] = useState(false);
 
-  return (
-    <div className="min-h-screen p-4 md:p-8">
-      <div className="max-w-6xl mx-auto -mt-6">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-white">个人资料</h1>
-          <p className="text-gray-400 mt-2">管理您的个人账户信息</p>
-        </div>
+    // 获取用户详细信息
+    const fetchUserDetail = async () => {
+        try {
+            setLoading(true);
+            const res = await userService.getUserDetail(uuid);
+            if (res.code === 0) {
+                const userData = {...res.data};
+                // 转换日期格式
+                if (userData.birth_date) {
+                    userData.birth_date = dayjs(userData.birth_date);
+                }
+                const info = {...userInfo, ...userData} as UserProfile;
+                console.log("userInfo", info)
+                setUserInfo(info);
+                // 更新全局状态
+                updateUserInfo(info);
+                form.setFieldsValue(userData);
+            }
+        } catch (error) {
+            message.error("获取用户信息失败");
+        } finally {
+            setLoading(false);
+        }
+    };
 
-        <div className="flex flex-col lg:flex-row gap-6">
-          {/* 侧边菜单 */}
-          <div className="lg:w-1/4">
-            <Card className="bg-gray-800/50 border border-gray-700 rounded-xl backdrop-blur-lg">
-              <CardBody className="p-0">
-                <div className="p-6 border-b border-gray-700">
-                  <div className="flex items-center gap-4">
-                    <div className="relative">
-                      <img
-                        src={userData.avatar}
-                        alt="Avatar"
-                        className="w-16 h-16 rounded-full object-cover border-2 border-cyan-500/30"
-                      />
-                      <div className="absolute bottom-0 right-0 w-4 h-4 bg-green-500 rounded-full border-2 border-gray-800"></div>
-                    </div>
-                    <div>
-                      <h3 className="font-semibold text-white">{userData.name}</h3>
-                      <p className="text-sm text-gray-400">在线</p>
-                    </div>
-                  </div>
-                </div>
+    const processMajorsData = (majors: Majors[]): Majors[] => {
+        return majors.map((major) => ({
+            ...major,
+            name: `${major.code} ${major.name}`,
+            code: major.code,
+            children: major.children ? processMajorsData(major.children) : undefined,
+        }));
+    };
 
-                <nav className="py-2">
-                  {menuItems.map((item) => (
-                    <button
-                      key={item.id}
-                      onClick={() => setActiveTab(item.id)}
-                      className={`w-full text-left px-6 py-3 flex items-center gap-3 transition-colors ${
-                        activeTab === item.id 
-                          ? 'bg-cyan-900/30 text-cyan-400 border-l-4 border-cyan-400' 
-                          : 'text-gray-300 hover:bg-gray-700/50'
-                      }`}
-                    >
-                      <span>{item.label}</span>
-                    </button>
-                  ))}
-                </nav>
-              </CardBody>
-            </Card>
-          </div>
+    const fetchUndergraduateMajors = async () => {
+        const res = await queryService.queryMajors("bachelor");
+        const processedMajors = processMajorsData(res.data);
+        setUndergraduateMajors(processedMajors);
+    };
 
-          {/* 主内容区域 */}
-          <div className="lg:w-3/4">
-            <Card className="bg-gray-800/50 border border-gray-700 rounded-xl backdrop-blur-lg">
-              <CardBody className="p-6">
-                <div className="border-b border-gray-700 pb-4 mb-6">
-                  <h2 className="text-2xl font-bold text-white">个人信息</h2>
-                  <p className="text-gray-400">更新您的个人资料信息</p>
-                </div>
+    const fetchPostgraduateMajors = async () => {
+        const res = await queryService.queryMajors("master");
+        const processedMajors = processMajorsData(res.data);
+        setPostgraduateMajors(processedMajors);
+    };
+    useEffect(() => {
+        fetchUndergraduateMajors();
+        fetchPostgraduateMajors();
+    }, []);
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label className="block text-gray-300 mb-2">姓名</label>
-                    <div className="px-4 py-3 bg-gray-700/50 rounded-lg text-white">
-                      {userData.name}
-                    </div>
-                  </div>
+    useEffect(() => {
+        fetchUserDetail()
+    }, [uuid]);
 
-                  <div>
-                    <label className="block text-gray-300 mb-2">邮箱</label>
-                    <div className="px-4 py-3 bg-gray-700/50 rounded-lg text-white">
-                      {userData.email}
-                    </div>
-                  </div>
+    // 保存用户信息
+    const handleSave = async (values: UserProfile) => {
+        try {
+            const formattedValues = {...values};
+            if (
+                formattedValues.birth_date &&
+                typeof formattedValues.birth_date === "object" &&
+                "format" in formattedValues.birth_date
+            ) {
+                formattedValues.birth_date =
+                    formattedValues.birth_date.format("YYYY-MM-DD");
+            }
 
-                  <div>
-                    <label className="block text-gray-300 mb-2">位置</label>
-                    <div className="px-4 py-3 bg-gray-700/50 rounded-lg text-white">
-                      {userData.location}
-                    </div>
-                  </div>
+            const res = await userService.createUser({
+                ...userInfo,
+                ...formattedValues,
+                uuid,
+            } as UserProfile);
+            if (res.code === 0) {
+                messageApi.success("保存成功");
+                console.log("profile_finished");
+                const info = {...userInfo, profile_finished: true} as UserProfile;
+                setUserInfo(info);
+                // 更新全局状态
+                updateUserInfo(info);
+                setIsEditing(false);
+                setShowRecommendModal(true);
+            } else {
+                messageApi.error("保存失败");
+            }
+        } catch (error) {
+            messageApi.error("保存失败");
+        }
+    };
 
-                  <div>
-                    <label className="block text-gray-300 mb-2">网站</label>
-                    <div className="px-4 py-3 bg-gray-700/50 rounded-lg text-cyan-400">
-                      {userData.website}
-                    </div>
-                  </div>
+    // 取消编辑
+    const handleCancel = () => {
+        form.setFieldsValue(userInfo);
+        setIsEditing(false);
+    };
 
-                  <div className="md:col-span-2">
-                    <label className="block text-gray-300 mb-2">个人简介</label>
-                    <div className="px-4 py-3 bg-gray-700/50 rounded-lg text-white min-h-[100px]">
-                      {userData.bio}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-4 mt-8 pt-6 border-t border-gray-700">
-                  <Button
-                    className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-medium rounded-lg px-6 py-2 transition-all"
-                  >
-                    编辑资料
-                  </Button>
-                  <Button
-                    variant="bordered"
-                    className="border-gray-600 text-gray-300 hover:border-gray-500 hover:text-white font-medium rounded-lg px-6 py-2 transition-all"
-                  >
-                    更改头像
-                  </Button>
-                </div>
-              </CardBody>
-            </Card>
-
-            {/* 统计卡片 */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-6">
-              <Card className="bg-gray-800/50 border border-gray-700 rounded-xl backdrop-blur-lg">
-                <CardBody className="p-5">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="text-gray-400">注册时间</p>
-                      <p className="text-2xl font-bold text-white mt-1">{userData.joinDate}</p>
-                    </div>
-                    <div className="p-3 bg-cyan-900/30 rounded-lg">
-                      <svg className="w-6 h-6 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                      </svg>
-                    </div>
-                  </div>
-                </CardBody>
-              </Card>
-
-              <Card className="bg-gray-800/50 border border-gray-700 rounded-xl backdrop-blur-lg">
-                <CardBody className="p-5">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="text-gray-400">最后登录</p>
-                      <p className="text-2xl font-bold text-white mt-1">{userData.lastLogin}</p>
-                    </div>
-                    <div className="p-3 bg-purple-900/30 rounded-lg">
-                      <svg className="w-6 h-6 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                      </svg>
-                    </div>
-                  </div>
-                </CardBody>
-              </Card>
-
-              <Card className="bg-gray-800/50 border border-gray-700 rounded-xl backdrop-blur-lg">
-                <CardBody className="p-5">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="text-gray-400">项目数量</p>
-                      <p className="text-2xl font-bold text-white mt-1">12</p>
-                    </div>
-                    <div className="p-3 bg-green-900/30 rounded-lg">
-                      <svg className="w-6 h-6 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                      </svg>
-                    </div>
-                  </div>
-                </CardBody>
-              </Card>
+    if (loading) {
+        return (
+            <div className="flex min-h-screen items-center justify-center">
+                <div className="text-xl text-blue-500">加载中...</div>
             </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
+        );
+    }
 
-export default ProfilePage;
+    return (
+        <div className="-mt-6 min-h-screen px-4 py-12">
+            <ConfigProvider locale={locale}>
+                {contextHolder}
+                <div className="mx-auto max-w-6xl">
+                    <Card className="overflow-hidden rounded-2xl border-0 shadow-xl">
+                        <div className="mb-8 bg-gradient-to-r from-blue-500 to-indigo-600 p-6">
+                            <div className="flex flex-col items-start justify-between md:flex-row md:items-center">
+                                <div>
+                                    <Title level={3} className="mb-2 text-white">
+                                        基本信息
+                                    </Title>
+                                    <Text className="text-blue-100">
+                                        请确保您的个人信息准确无误
+                                    </Text>
+                                </div>
+                                <div className="mt-4 md:mt-0">
+                                    {isEditing ? (
+                                        <div className="flex space-x-2">
+                                            <Button
+                                                type="primary"
+                                                icon={<SaveOutlined/>}
+                                                onClick={() => form.submit()}
+                                                className="border-none bg-green-500 hover:bg-green-600"
+                                            >
+                                                保存
+                                            </Button>
+                                            <Button
+                                                icon={<CloseOutlined/>}
+                                                onClick={handleCancel}
+                                                className="border-none bg-white/20 text-white hover:bg-white/30"
+                                            >
+                                                取消
+                                            </Button>
+                                        </div>
+                                    ) : (
+                                        <Button
+                                            type="primary"
+                                            icon={<EditOutlined/>}
+                                            onClick={() => setIsEditing(true)}
+                                            className="border-none bg-white/20 text-white hover:bg-white/30"
+                                        >
+                                            编辑资料
+                                        </Button>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+
+                        <Form
+                            form={form}
+                            layout="vertical"
+                            onFinish={handleSave}
+                            className="px-6 pb-6"
+                        >
+                            <Row gutter={[32, 0]}>
+                                <Col xs={24} md={12}>
+                                    <div className="mb-8">
+                                        <Title
+                                            level={4}
+                                            className="mb-6 border-b border-gray-200 pb-3 text-gray-800"
+                                        >
+                      <span className="rounded-lg bg-blue-100 px-3 py-1 text-blue-800">
+                        基本信息
+                      </span>
+                                        </Title>
+
+                                        <Form.Item label="姓名" name="username">
+                                            <Input
+                                                placeholder="请输入姓名"
+                                                disabled={!isEditing}
+                                                className={isEditing ? "border-blue-300" : ""}
+                                            />
+                                        </Form.Item>
+
+                                        <Form.Item
+                                            label="出生日期"
+                                            name="birth_date"
+                                            rules={[{required: true, message: "请输入出生日期"}]}
+                                        >
+                                            <DatePicker
+                                                allowClear
+                                                placeholder="请选择出生日期"
+                                                disabled={!isEditing}
+                                                className={
+                                                    isEditing ? "w-full border-blue-300" : "w-full"
+                                                }
+                                                format="YYYY-MM-DD"
+                                            />
+                                        </Form.Item>
+
+                                        <Form.Item
+                                            label="性别"
+                                            name="gender"
+                                            rules={[{required: true, message: "请选择性别"}]}
+                                        >
+                                            <Select
+                                                placeholder="请选择性别"
+                                                disabled={!isEditing}
+                                                className={isEditing ? "border-blue-300" : ""}
+                                            >
+                                                <Option value="男">男</Option>
+                                                <Option value="女">女</Option>
+                                            </Select>
+                                        </Form.Item>
+
+                                        <Form.Item
+                                            label="政治面貌"
+                                            name="political_status"
+                                            rules={[{required: true, message: "请选择政治面貌"}]}
+                                        >
+                                            <Select
+                                                placeholder="请选择政治面貌"
+                                                disabled={!isEditing}
+                                                className={isEditing ? "border-blue-300" : ""}
+                                            >
+                                                <Option value="群众">群众</Option>
+                                                <Option value="共青团员">共青团员</Option>
+                                                <Option value="中共党员">中共党员</Option>
+                                                <Option value="民主党派">民主党派</Option>
+                                                <Option value="无党派人士">无党派人士</Option>
+                                            </Select>
+                                        </Form.Item>
+
+                                        <Form.Item label="所在城市" name="city">
+                                            <Input
+                                                placeholder="请输入所在城市"
+                                                disabled={!isEditing}
+                                                className={isEditing ? "border-blue-300" : ""}
+                                            />
+                                        </Form.Item>
+                                    </div>
+                                </Col>
+
+                                <Col xs={24} md={12}>
+                                    <div className="mb-8">
+                                        <Title
+                                            level={4}
+                                            className="mb-6 border-b border-gray-200 pb-3 text-gray-800"
+                                        >
+                      <span className="rounded-lg bg-purple-100 px-3 py-1 text-purple-800">
+                        教育背景
+                      </span>
+                                        </Title>
+
+                                        <Form.Item
+                                            label="学历"
+                                            name="education_level"
+                                            rules={[{required: true, message: "请选择学历"}]}
+                                        >
+                                            <Select
+                                                placeholder="请选择学历"
+                                                disabled={!isEditing}
+                                                className={isEditing ? "border-blue-300" : ""}
+                                            >
+                                                <Option value="本科">本科</Option>
+                                                <Option value="硕士研究生">硕士研究生</Option>
+                                                <Option value="博士研究生">博士研究生</Option>
+                                            </Select>
+                                        </Form.Item>
+
+                                        <Form.Item
+                                            label="学位"
+                                            name="degree_level"
+                                            rules={[{required: true, message: "请选择学位"}]}
+                                        >
+                                            <Select
+                                                placeholder="请选择学位"
+                                                disabled={!isEditing}
+                                                className={isEditing ? "border-blue-300" : ""}
+                                            >
+                                                <Option value="学士">学士</Option>
+                                                <Option value="硕士">硕士</Option>
+                                                <Option value="博士">博士</Option>
+                                            </Select>
+                                        </Form.Item>
+
+                                        <Form.Item label="本科专业" name="bachelor_major">
+                                            <Cascader
+                                                allowClear
+                                                options={undergraduateMajors}
+                                                placeholder="请选择本科专业"
+                                                disabled={!isEditing}
+                                                showSearch
+                                                fieldNames={{
+                                                    label: "name",
+                                                    value: "code",
+                                                    children: "children",
+                                                }}
+                                                displayRender={(label) => label.join(" - ")}
+                                                onChange={(value) => {
+                                                    form.setFieldsValue({
+                                                        education_level: "本科",
+                                                        degree_level: "学士",
+                                                    });
+                                                }}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item label="研究生专业" name="master_major">
+                                            <Cascader
+                                                options={postgraduateMajors}
+                                                placeholder="请选择研究生专业"
+                                                disabled={!isEditing}
+                                                showSearch
+                                                fieldNames={{
+                                                    label: "name",
+                                                    value: "code",
+                                                    children: "children",
+                                                }}
+                                                displayRender={(label) => label.join(" - ")}
+                                                onChange={(value) => {
+                                                    form.setFieldsValue({
+                                                        education_level: "硕士研究生",
+                                                        degree_level: "硕士",
+                                                    });
+                                                }}
+                                            />
+                                        </Form.Item>
+                                        <Form.Item label="博士生专业" name="doctor_major">
+                                            <Cascader
+                                                options={postgraduateMajors}
+                                                placeholder="请选择博士生专业"
+                                                disabled={!isEditing}
+                                                showSearch
+                                                fieldNames={{
+                                                    label: "name",
+                                                    value: "code",
+                                                    children: "children",
+                                                }}
+                                                displayRender={(label) => label.join(" - ")}
+                                                onChange={(value) => {
+                                                    form.setFieldsValue({
+                                                        education_level: "博士研究生",
+                                                        degree_level: "博士",
+                                                    });
+                                                }}
+                                            />
+                                        </Form.Item>
+                                    </div>
+                                </Col>
+                            </Row>
+
+                            <Row gutter={[32, 0]}>
+                                <Col xs={24} md={12}>
+                                    <div className="mb-8">
+                                        <Title
+                                            level={4}
+                                            className="mb-6 border-b border-gray-200 pb-3 text-gray-800"
+                                        >
+                      <span className="rounded-lg bg-green-100 px-3 py-1 text-green-800">
+                        工作经历
+                      </span>
+                                        </Title>
+
+                                        <Form.Item
+                                            label="是否应届毕业生"
+                                            name="fresh_graduate"
+                                            rules={[
+                                                {required: true, message: "请选择是否应届毕业生"},
+                                            ]}
+                                        >
+                                            <Select
+                                                placeholder="请选择"
+                                                disabled={!isEditing}
+                                                className={isEditing ? "border-blue-300" : ""}
+                                            >
+                                                <Option value="应届毕业生">应届毕业生</Option>
+                                                <Option value="非应届毕业生">非应届毕业生</Option>
+                                            </Select>
+                                        </Form.Item>
+
+                                        <Form.Item
+                                            label="服务基层工作经历"
+                                            name="grassroots_experience"
+                                        >
+                                            <Select
+                                                mode="multiple"
+                                                placeholder="请选择基层工作经历"
+                                                disabled={!isEditing}
+                                                className={isEditing ? "border-blue-300" : ""}
+                                                options={[
+                                                    {value: "大学生村官", label: "大学生村官"},
+                                                    {value: "三支一扶", label: "三支一扶"},
+                                                    {
+                                                        value: "大学生志愿服务西部计划",
+                                                        label: "大学生志愿服务西部计划",
+                                                    },
+                                                    {
+                                                        value:
+                                                            "在军队服役5年（含）以上的高校毕业生退役士兵",
+                                                        label:
+                                                            "在军队服役5年（含）以上的高校毕业生退役士兵",
+                                                    },
+                                                    {
+                                                        value: "农村义务教育阶段学校教师特设岗位计划",
+                                                        label: "农村义务教育阶段学校教师特设岗位计划",
+                                                    },
+                                                ]}
+                                            />
+                                        </Form.Item>
+
+                                        <Form.Item
+                                            label="基层工作年限"
+                                            name="seniority"
+                                            rules={[{required: true, message: "请输入工作年限"}]}
+                                        >
+                                            <Input
+                                                type="number"
+                                                placeholder="请输入工作年限"
+                                                disabled={!isEditing}
+                                                className={isEditing ? "border-blue-300" : ""}
+                                                min={0}
+                                            />
+                                        </Form.Item>
+                                    </div>
+                                </Col>
+
+                                <Col xs={24} md={12}>
+                                    <div className="mb-8">
+                                        <Title
+                                            level={4}
+                                            className="mb-6 border-b border-gray-200 pb-3 text-gray-800"
+                                        >
+                      <span className="rounded-lg bg-yellow-100 px-3 py-1 text-yellow-800">
+                        其他信息
+                      </span>
+                                        </Title>
+
+                                        <Form.Item label="通勤方式" name="commute_way">
+                                            <Select
+                                                placeholder="请选择通勤方式"
+                                                disabled={!isEditing}
+                                                className={isEditing ? "border-blue-300" : ""}
+                                            >
+                                                <Option value="自驾">自驾</Option>
+                                                <Option value="公交">公交</Option>
+                                                <Option value="打车">打车</Option>
+                                                <Option value="骑行">骑行</Option>
+                                                <Option value="步行">步行</Option>
+                                            </Select>
+                                        </Form.Item>
+
+                                        <Form.Item label="详细地址" name="address">
+                                            <Input.TextArea
+                                                placeholder="请输入详细地址"
+                                                rows={3}
+                                                disabled={!isEditing}
+                                                className={isEditing ? "border-blue-300" : ""}
+                                            />
+                                        </Form.Item>
+                                    </div>
+                                </Col>
+                            </Row>
+
+                            {isEditing && (
+                                <div className="mt-8 flex justify-center border-t border-gray-200 pt-6">
+                                    <Button
+                                        type="primary"
+                                        htmlType="submit"
+                                        size="large"
+                                        className="bg-gradient-to-r from-blue-500 to-indigo-600 px-8 hover:from-blue-600 hover:to-indigo-700"
+                                    >
+                                        保存资料
+                                    </Button>
+                                    <Button
+                                        size="large"
+                                        className="ml-4 px-8"
+                                        onClick={handleCancel}
+                                    >
+                                        取消
+                                    </Button>
+                                </div>
+                            )}
+                        </Form>
+                    </Card>
+
+                    <div className="mt-10 text-center text-sm text-gray-500">
+                        <Text>© 2025 - 青云选岗平台. 保护您的个人信息安全</Text>
+                    </div>
+                </div>
+                {showRecommendModal && (
+                    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+                        <div
+                            className="absolute inset-0 bg-black transition-opacity duration-300"
+                            style={{opacity: 0.6}}
+                            onClick={() => setShowRecommendModal(false)}
+                        ></div>
+
+                        <div className="relative w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl sm:p-8">
+                            <div className="text-center">
+                                <div
+                                    className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-blue-100 sm:mb-6 sm:h-16 sm:w-16">
+                                    <svg
+                                        className="h-7 w-7 text-blue-500 sm:h-8 sm:w-8"
+                                        fill="none"
+                                        viewBox="0 0 24 24"
+                                        stroke="currentColor"
+                                    >
+                                        <path
+                                            strokeLinecap="round"
+                                            strokeLinejoin="round"
+                                            strokeWidth={2}
+                                            d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <h3 className="mb-2 text-xl font-bold text-gray-800 sm:mb-3 sm:text-2xl">
+                                    一键智能推荐
+                                </h3>
+                                <p className="mb-4 text-gray-600 sm:mb-6">
+                                    您的资料已保存成功！是否立即体验我们的智能岗位推荐功能？
+                                </p>
+
+                                <div className="flex flex-col gap-3 sm:flex-row sm:justify-center sm:gap-4">
+                                    <Button
+                                        size="large"
+                                        block
+                                        className="px-6 sm:w-auto"
+                                        onClick={() => setShowRecommendModal(false)}
+                                    >
+                                        稍后再说
+                                    </Button>
+                                    <Button
+                                        type="primary"
+                                        size="large"
+                                        block
+                                        className="bg-gradient-to-r from-blue-500 to-indigo-600 px-6 sm:w-auto"
+                                        onClick={() => {
+                                            Router.push("/announcement");
+                                        }}
+                                    >
+                                        一键推荐
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                )}
+            </ConfigProvider>
+        </div>
+    );
+}

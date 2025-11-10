@@ -13,11 +13,14 @@ export default function LayoutClient({ children }: { children: React.ReactNode }
             <main className="container mx-auto max-w-7xl pt-5 px-6 flex-grow">
                 {children}
             </main>
-            <footer className="w-full flex items-center justify-center py-3">
-                <div className="border-t border-[#1A1B26] pt-8 text-center text-[#87878A]">
-                    <span>Copyright © {new Date().getFullYear()} 青云选岗</span>
+            <footer className="w-full py-3 border-t border-[#1A1B26] pt-8">
+                <div className="flex items-center justify-center  text-center text-[#87878A]">
+                    <span>© {new Date().getFullYear()} 青云选岗</span>
+                    <span className="ml-10">|</span>
                     <span className="ml-10">沪ICP备2023018158号-3</span>
-                    <span className="ml-10">上海澹墨信息技术有限公司</span>
+                </div>
+                <div className="text-center text-[#87878A] mt-2">
+                    <span>由上海澹墨信息技术有限公司提供技术支持</span>
                 </div>
             </footer>
         </div>

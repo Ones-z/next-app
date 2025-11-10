@@ -9,15 +9,15 @@ export const siteConfig = {
             href: "/",
         },
         {
-            label: "考试公告",
+            label: "公告选岗",
             href: "/announcement",
         },
+        // {
+        //     label: "AI分析工具",
+        //     href: "/tools",
+        // },
         {
-            label: "AI分析工具",
-            href: "/tools",
-        },
-        {
-            label: "帮助中心",
+            label: "使用指南",
             href: "/help",
         },
         // {
@@ -25,7 +25,7 @@ export const siteConfig = {
         //   href: "/blog",
         // },
         {
-            label: "关于我们",
+            label: "关于青云",
             href: "/about",
         },
     ],

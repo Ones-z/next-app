@@ -18,6 +18,7 @@ import {Modal, ModalContent, ModalHeader, ModalBody, ModalFooter} from '@heroui/
 import {Icon} from '@iconify/react';
 import {Checkbox} from '@heroui/checkbox';
 import {Input} from "@heroui/input";
+import {Tooltip} from "@heroui/tooltip";
 
 interface Job {
     id: number;
@@ -286,10 +287,12 @@ const AnnouncementPage = () => {
         const count = localStorage.getItem('recommendReportCount') || '0';
         setReportCount(parseInt(count, 10));
     }, []);
-
     useEffect(() => {
         getMembershipLevel();
         getUserJobStatus()
+    }, []);
+
+    useEffect(() => {
         handleSearch({
             name: nameFilter,
             province: provinceFilter,
@@ -335,128 +338,136 @@ const AnnouncementPage = () => {
                         <div
                             className="flex flex-col md:flex-row items-center justify-between w-full max-w-7xl px-4 gap-4 md:gap-0 -mt-6">
                             <div className="flex flex-wrap md:flex-nowrap gap-2">
-                                <Select
-                                    aria-label="考试类型"
-                                    placeholder="考试类型"
-                                    isClearable
-                                    selectedKeys={categoryFilter ? [categoryFilter] : []}
-                                    className="w-full md:w-[140px]"
-                                    classNames={{
-                                        trigger: "px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-nowrap",
-                                        listbox: "bg-white dark:bg-gray-800",
-                                        listboxWrapper: "bg-white dark:bg-gray-800",
-                                        innerWrapper: "text-gray-800 dark:text-gray-300",
-                                    }}
-                                    startContent={
-                                        <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none"
-                                             stroke="currentColor"
-                                             viewBox="0 0 24 24"
-                                             xmlns="http://www.w3.org/2000/svg">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                                  d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
-                                        </svg>
-                                    }
-                                    onChange={(e) => setCategoryFilter(e.target.value||undefined)}
-                                >
-                                    <SelectItem key="国考"
-                                                classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>国考</SelectItem>
-                                    <SelectItem key="省考"
-                                                classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>省考</SelectItem>
-                                    <SelectItem key="事业单位"
-                                                classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>事业单位</SelectItem>
-                                </Select>
+                                <Tooltip content="请选择公务员、事业单位等" placement="right" closeDelay={0}>
+                                    <Select
+                                        aria-label="考试类型"
+                                        placeholder="考试类型"
+                                        isClearable
+                                        selectedKeys={categoryFilter ? [categoryFilter] : []}
+                                        className="w-full md:w-[160px]"
+                                        classNames={{
+                                            trigger: "px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-nowrap",
+                                            listbox: "bg-white dark:bg-gray-800",
+                                            listboxWrapper: "bg-white dark:bg-gray-800",
+                                            innerWrapper: "text-gray-800 dark:text-gray-300",
+                                        }}
+                                        startContent={
+                                            <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none"
+                                                 stroke="currentColor"
+                                                 viewBox="0 0 24 24"
+                                                 xmlns="http://www.w3.org/2000/svg">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+                                            </svg>
+                                        }
+                                        onChange={(e) => setCategoryFilter(e.target.value || undefined)}
+                                    >
+                                        <SelectItem key="国考"
+                                                    classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>国考</SelectItem>
+                                        <SelectItem key="省考"
+                                                    classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>省考</SelectItem>
+                                        <SelectItem key="事业单位"
+                                                    classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>事业单位</SelectItem>
+                                    </Select>
+                                </Tooltip>
 
                                 {/* 年份筛选 */}
-                                <Select
-                                    aria-label="年份"
-                                    placeholder="年份"
-                                    isClearable
-                                    selectedKeys={yearFilter ? [yearFilter] : []}
-                                    className="w-full md:w-[120px]"
-                                    classNames={{
-                                        trigger: "px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-nowrap",
-                                        listbox: "bg-white dark:bg-gray-800",
-                                        listboxWrapper: "bg-white dark:bg-gray-800",
-                                        innerWrapper: "text-gray-800 dark:text-gray-300",
-                                    }}
-                                    startContent={
-                                        <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none"
-                                             stroke="currentColor"
-                                             viewBox="0 0 24 24"
-                                             xmlns="http://www.w3.org/2000/svg">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                                  d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
-                                        </svg>
-                                    }
-                                    onChange={(e) => setYearFilter(e.target.value)}
-                                >
-                                    <SelectItem key="2026"
-                                                classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>2026</SelectItem>
-                                    <SelectItem key="2025"
-                                                classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>2025</SelectItem>
-                                    <SelectItem key="2024"
-                                                classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>2024</SelectItem>
-                                </Select>
+                                <Tooltip content="支持近三年查询" placement="right" closeDelay={0}>
+                                    <Select
+                                        aria-label="年份"
+                                        placeholder="年份"
+                                        isClearable
+                                        selectedKeys={yearFilter ? [yearFilter] : []}
+                                        className="w-full md:w-[160px]"
+                                        classNames={{
+                                            trigger: "px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-nowrap",
+                                            listbox: "bg-white dark:bg-gray-800",
+                                            listboxWrapper: "bg-white dark:bg-gray-800",
+                                            innerWrapper: "text-gray-800 dark:text-gray-300",
+                                        }}
+                                        startContent={
+                                            <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none"
+                                                 stroke="currentColor"
+                                                 viewBox="0 0 24 24"
+                                                 xmlns="http://www.w3.org/2000/svg">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                            </svg>
+                                        }
+                                        onChange={(e) => setYearFilter(e.target.value)}
+                                    >
+                                        <SelectItem key="2026"
+                                                    classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>2026</SelectItem>
+                                        <SelectItem key="2025"
+                                                    classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>2025</SelectItem>
+                                        <SelectItem key="2024"
+                                                    classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>2024</SelectItem>
+                                    </Select>
+                                </Tooltip>
 
                                 {/* 考试地区筛选 */}
-                                <Select
-                                    aria-label="考试地区"
-                                    placeholder="考试地区"
-                                    isClearable
-                                    selectedKeys={provinceFilter ? [provinceFilter] : []}
-                                    className="w-full md:w-[140px]"
-                                    classNames={{
-                                        trigger: "px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-nowrap",
-                                        listbox: "bg-white dark:bg-gray-800",
-                                        listboxWrapper: "bg-white dark:bg-gray-800",
-                                        innerWrapper: "text-gray-800 dark:text-gray-300",
-                                    }}
-                                    startContent={
-                                        <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none"
-                                             stroke="currentColor"
-                                             viewBox="0 0 24 24"
-                                             xmlns="http://www.w3.org/2000/svg">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        </svg>
-                                    }
-                                    onChange={(e) => setProvinceFilter(e.target.value)}
-                                >
-                                    <SelectItem key="北京"
-                                                classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>北京</SelectItem>
-                                    <SelectItem key="上海"
-                                                classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>上海</SelectItem>
-                                    <SelectItem key="广东"
-                                                classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>广东</SelectItem>
-                                    <SelectItem key="浙江"
-                                                classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>浙江</SelectItem>
-                                    <SelectItem key="江苏"
-                                                classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>江苏</SelectItem>
-                                </Select>
+                                <Tooltip content="按省市精准定位" placement="right" closeDelay={0}>
+                                    <Select
+                                        aria-label="考试地区"
+                                        placeholder="考试地区"
+                                        isClearable
+                                        selectedKeys={provinceFilter ? [provinceFilter] : []}
+                                        className="w-full md:w-[160px]"
+                                        classNames={{
+                                            trigger: "px-3 py-2 rounded-xl bg-gray-100 dark:bg-gray-900 text-gray-800 dark:text-gray-300 border border-gray-300 dark:border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 whitespace-nowrap",
+                                            listbox: "bg-white dark:bg-gray-800",
+                                            listboxWrapper: "bg-white dark:bg-gray-800",
+                                            innerWrapper: "text-gray-800 dark:text-gray-300",
+                                        }}
+                                        startContent={
+                                            <svg className="w-4 h-4 text-gray-500 dark:text-gray-400" fill="none"
+                                                 stroke="currentColor"
+                                                 viewBox="0 0 24 24"
+                                                 xmlns="http://www.w3.org/2000/svg">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            </svg>
+                                        }
+                                        onChange={(e) => setProvinceFilter(e.target.value)}
+                                    >
+                                        <SelectItem key="北京"
+                                                    classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>北京</SelectItem>
+                                        <SelectItem key="上海"
+                                                    classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>上海</SelectItem>
+                                        <SelectItem key="广东"
+                                                    classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>广东</SelectItem>
+                                        <SelectItem key="浙江"
+                                                    classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>浙江</SelectItem>
+                                        <SelectItem key="江苏"
+                                                    classNames={{base: "text-gray-800 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"}}>江苏</SelectItem>
+                                    </Select>
+                                </Tooltip>
                             </div>
                             <div className="w-full md:w-auto md:ml-4">
-                                <Input
-                                    aria-label="公告名称"
-                                    placeholder="输入公告名称或者报考地区"
-                                    value={nameFilter}
-                                    isClearable
-                                    onClear={() => setNameFilter("")}
-                                    onChange={(e) => setNameFilter(e.target.value)}
-                                    classNames={{
-                                        inputWrapper: "bg-gray-700/50 border border-gray-600 focus-within:!border-cyan-500 focus-within:!ring-2 focus-within:!ring-cyan-500/30 rounded-xl",
-                                        input: "text-gray-100 placeholder-gray-400"
-                                    }}
-                                    startContent={
-                                        <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
-                                             viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
-                                        </svg>
-                                    }
-                                    className="w-full md:w-100 mt-2 md:mt-0"
-                                />
+                                <Tooltip content="输入公告标题或地区名称" placement="top" closeDelay={0}>
+                                    <Input
+                                        aria-label="公告名称"
+                                        placeholder="输入公告名称或者报考地区"
+                                        value={nameFilter}
+                                        isClearable
+                                        onClear={() => setNameFilter("")}
+                                        onChange={(e) => setNameFilter(e.target.value)}
+                                        classNames={{
+                                            inputWrapper: "bg-gray-700/50 border border-gray-600 focus-within:!border-cyan-500 focus-within:!ring-2 focus-within:!ring-cyan-500/30 rounded-xl",
+                                            input: "text-gray-100 placeholder-gray-400"
+                                        }}
+                                        startContent={
+                                            <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor"
+                                                 viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                                            </svg>
+                                        }
+                                        className="w-full md:w-100 mt-2 md:mt-0"
+                                    />
+                                </Tooltip>
                             </div>
                         </div>
                         <div className="flex items-center justify-between w-full max-w-7xl px-4">
@@ -468,12 +479,12 @@ const AnnouncementPage = () => {
                                         <div
                                             className="flex justify-left items-center text-gray-800 dark:text-gray-300">
                                             <div className="mb-4"><CollectIcon size={96}/></div>
-                                            <h3 className="text-3xl font-bold ml-4 -mt-6">职位收藏</h3>
+                                            <h3 className="text-3xl font-bold ml-4 -mt-6">岗位收藏</h3>
                                         </div>
                                     </CardBody>
                                     <CardFooter
                                         className="justify-between before:bg-white/10 border-white/20 dark:border-gray-700 border-1 overflow-hidden py-1 absolute before:rounded-xl rounded-large bottom-1 w-[calc(100%_-_8px)] shadow-small ml-1 z-10">
-                                        <p className="text-tiny text-gray-700 dark:text-white/80">同时可关注多个职位</p>
+                                        <p className="text-tiny text-gray-700 dark:text-white/80">关注心仪岗位，随时查看更新</p>
                                         <Button
                                             className="text-tiny text-gray-800 dark:text-white bg-black/10 dark:bg-white/20"
                                             color="default"
@@ -493,21 +504,21 @@ const AnnouncementPage = () => {
                                         <div
                                             className="flex justify-left items-center text-gray-800 dark:text-gray-300">
                                             <div className="mb-4"><CompareIcon size={96}/></div>
-                                            <h3 className="text-3xl font-bold ml-4 -mt-6">职位对比</h3>
+                                            <h3 className="text-3xl font-bold ml-4 -mt-6">岗位对比</h3>
                                         </div>
                                     </CardBody>
                                     <CardFooter
                                         className="justify-between before:bg-white/10 border-white/20 border-1 overflow-hidden py-1 absolute before:rounded-xl rounded-large bottom-1 w-[calc(100%_-_8px)] shadow-small ml-1 z-10">
-                                        <p className="text-tiny text-gray-700 dark:text-white/80">支持多维度职位对比分析</p>
+                                        <p className="text-tiny text-gray-700 dark:text-white/80">多维度对比，辅助决策更科学</p>
                                         <Button
                                             className="text-tiny text-gray-800 bg-black/50 dark:text-white"
                                             color="default"
                                             radius="lg"
                                             size="sm"
                                             variant="flat"
-                                            onPress={() => Router.push("/compare")}
+                                            onPress={() => Router.push("/collect")}
                                         >
-                                            点击添加
+                                            点击对比
                                         </Button>
                                     </CardFooter>
                                 </Card>
@@ -554,9 +565,14 @@ const AnnouncementPage = () => {
                                             className="gap-4"
                                             variant="solid"
                                             color="secondary"
+                                            emptyContent={<div
+                                                className="flex flex-col items-center justify-center h-full">
+                                                📭 暂无相关公告 请尝试更换筛选条件或稍后再试，我们会持续更新最新信息！
+                                            </div>}
                                         >
                                             {announcements.map((item) => (
                                                 <ListboxItem
+                                                    aria-label={item.name}
                                                     key={item.name}
                                                     textValue={item.name}
                                                     onPress={() => handleWatchJobs(item.id)}
@@ -587,10 +603,10 @@ const AnnouncementPage = () => {
                                                     <div
                                                         className="flex items-center justify-between md:justify-end space-x-3 w-full md:w-auto -mt-6"
                                                     >
-                                        <span
-                                            className="px-3 py-1 rounded-full text-xs bg-gradient-to-r from-purple-600 to-blue-500 text-white whitespace-nowrap ml-auto">
-                                            新发布
-                                        </span>
+                                                        <span
+                                                            className="px-3 py-1 rounded-full text-xs bg-gradient-to-r from-purple-600 to-blue-500 text-white whitespace-nowrap ml-auto">
+                                                            正在报名中
+                                                        </span>
                                                         <svg
                                                             className="w-5 h-5 text-gray-400 dark:text-gray-300"
                                                             fill="none"

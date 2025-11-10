@@ -27,6 +27,7 @@ export function UUIDInitializer() {
             const uuid = generateUuid();
             setUserInfo({uuid: uuid, status: "guest"});
             await userService.createUuid({status: "guest", uuid});
+            console.log("createUuid", uuid)
         } else {
             await getUserInfo();
         }

@@ -85,6 +85,7 @@ export interface UserProfile {
 
 export interface JobFilter {
     city_code?: string;
+    city?: string;
     name: string;
     category?: string;
     experience?: string;
