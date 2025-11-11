@@ -34,9 +34,9 @@ export function UUIDInitializer() {
     };
 
     const getUserInfo = async () => {
-        const {uuid, source} = getUserInfoSync();
-        const info = await userService.getUuidInfo(uuid, source);
-        if (info.code == 0) {
+        const {uuid, source, open_id} = getUserInfoSync();
+        if (!open_id) {
+            const info = await userService.getUuidInfo(uuid, source);
             setUserInfo(info.data);
         }
     };
