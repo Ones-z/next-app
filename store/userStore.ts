@@ -64,7 +64,7 @@ export const getUserInfoSync = () => {
 
 export const isUserLoggedIn = () => {
   const userInfo = getUserInfoSync();
-  return !!userInfo.uuid;
+  return !!userInfo?.uuid;
 };
 
 export default useUserStore;

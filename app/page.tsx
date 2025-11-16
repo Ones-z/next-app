@@ -183,6 +183,46 @@ export default function Home() {
                 <ModalContent>
                     <ModalHeader className="flex flex-col gap-1">扫码加入交流群</ModalHeader>
                     <ModalBody>
+                        <div className="max-w-5xl w-full px-4 mt-6">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                <div className="rounded-xl overflow-hidden border border-default-200">
+                                    <Image
+                                        alt="可爱猫咪"
+                                        className="w-full object-cover"
+                                        src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=300&h=300"
+                                        width={100}
+                                        height={100}
+                                    />
+                                </div>
+                                <div className="rounded-xl overflow-hidden border border-default-200">
+                                    <Image
+                                        alt="聪明狗狗"
+                                        className="w-full object-cover"
+                                        src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=300&h=300"
+                                        width={100}
+                                        height={100}
+                                    />
+                                </div>
+                                <div className="rounded-xl overflow-hidden border border-default-200">
+                                    <Image
+                                        alt="优雅兔子"
+                                        className="w-full object-cover"
+                                        src="https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&w=300&h=300"
+                                        width={100}
+                                        height={100}
+                                    />
+                                </div>
+                                <div className="rounded-xl overflow-hidden border border-default-200">
+                                    <Image
+                                        alt="机灵松鼠"
+                                        className="w-full object-cover"
+                                        src="https://images.unsplash.com/photo-1563281577-a7be47e20db9?auto=format&fit=crop&w=300&h=300"
+                                        width={100}
+                                        height={100}
+                                    />
+                                </div>
+                            </div>
+                        </div>
                         <div className="flex justify-center">
                             <Image
                                 alt="交流群二维码"

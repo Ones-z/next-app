@@ -34,9 +34,11 @@ const JobPage = () => {
     const {uuid, open_id, profile_finished} = getUserInfoSync();
     const [pageSize, setPageSize] = useState(6);
     const [current, setCurrent] = useState(1);
-    const [total,setTotal] = useState(0);
+    const [total, setTotal] = useState(0);
     const [showLoginModal, setShowLoginModal] = useState(false);
     const [showProfileModal, setShowProfileModal] = useState(false);
+    const [isMajorSearchLoading, setIsMajorSearchLoading] = useState(false);
+
 
     const getQueryParams = () => {
         const params = new URLSearchParams(window.location.search);
@@ -195,18 +197,27 @@ const JobPage = () => {
             setShowProfileModal(true);
             return;
         }
-        handleSearch({
-            major: 1,
-            name: nameFilter,
-            city: cityFilter,
-            political_status: politicalStatusFilter,
-            experience: workExperienceFilter,
-            recruitment_target: employmentStatusFilter,
-            education_level: educationFilter,
-            degree_level: degreeFilter,
-            current: current,
-            pageSize: pageSize,
-        })
+        setIsMajorSearchLoading(true);
+        setTimeout(() => {
+            handleSearch({
+                major: 1,
+                name: nameFilter,
+                city: cityFilter,
+                political_status: politicalStatusFilter,
+                experience: workExperienceFilter,
+                recruitment_target: employmentStatusFilter,
+                education_level: educationFilter,
+                degree_level: degreeFilter,
+                need_professional_interview: professionalInterviewFilter,
+                grassroots_experience: grassrootsExperienceFilter,
+                current: current,
+                pageSize: pageSize,
+            }).finally(() => {
+                // 搜索完成后关闭加载状态
+                setIsMajorSearchLoading(false);
+            });
+        }, 5000);
+
     };
     const handleCompleteProfile = () => {
         setShowProfileModal(false);
@@ -247,10 +258,12 @@ const JobPage = () => {
             recruitment_target: employmentStatusFilter,
             education_level: educationFilter,
             degree_level: degreeFilter,
+            need_professional_interview: professionalInterviewFilter,
+            grassroots_experience: grassrootsExperienceFilter,
             current: current,
             pageSize: pageSize,
         })
-    }, [nameFilter, cityFilter, politicalStatusFilter, workExperienceFilter, employmentStatusFilter, educationFilter, degreeFilter, current, pageSize]);
+    }, [nameFilter, cityFilter, politicalStatusFilter, workExperienceFilter, employmentStatusFilter, educationFilter, degreeFilter, grassrootsExperienceFilter, professionalInterviewFilter, current, pageSize]);
 
     const subCategories = {
         city: [
@@ -294,8 +307,8 @@ const JobPage = () => {
             {id: "与最高学历相对应的学位", name: '与最高学历相对应的学位'},
         ],
         employmentStatus: [
-            {id: 'current', name: '应届毕业生'},
-            {id: 'former', name: '社会人员'},
+            {id: '应届毕业生', name: '应届毕业生'},
+            {id: '非应届毕业生', name: '非应届毕业生'},
         ],
         workExperience: [
             {id: "经验不限制", name: '经验不限'},
@@ -323,8 +336,8 @@ const JobPage = () => {
             {id: "优秀村干部", name: '优秀村干部'},
         ],
         professionalInterview: [
-            {id: 'yes', name: '是'},
-            {id: 'no', name: '否'}
+            {id: 1, name: '是'},
+            {id: 0, name: '否'}
         ],
         recruitmentCount: [
             {id: '1-5', name: '1-5人'},
@@ -379,8 +392,10 @@ const JobPage = () => {
                                     recruitment_target: employmentStatusFilter,
                                     education_level: educationFilter,
                                     degree_level: degreeFilter,
+                                    need_professional_interview: professionalInterviewFilter,
+                                    grassroots_experience: grassrootsExperienceFilter,
                                     current: current,
-                                    pageSize: pageSize,
+                                    pageSize: pageSize
                                 })}
                             >
                                 搜索
@@ -388,13 +403,23 @@ const JobPage = () => {
                         </Tooltip>
                         <Tooltip content="智能识别专业匹配岗位" placement="top" closeDelay={0}>
                             <Button
-                                className="bg-gradient-to-r from-gray-400 via-green-500 to-red-400 hover:from-cyan-500 hover:to-purple-500 text-white font-medium px-6 rounded-xl"
+                                className="bg-gradient-to-r from-gray-400 via-green-500 to-red-400 hover:from-cyan-500 hover:to-purple-500 text-white font-medium px-6 rounded-xl relative"
                                 radius="none"
                                 onPress={onSearchByMajor}
                                 isLoading={loading}
                             >
-                                我的专业可报
+    <span className="flex items-center">
+        我的专业可报
+        <span className="ml-2 bg-yellow-500 text-yellow-900 text-xs font-bold px-2 py-1 rounded-full flex items-center">
+            <svg className="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                    d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+            VIP
+        </span>
+    </span>
                             </Button>
+
                         </Tooltip>
                     </div>
 
@@ -746,135 +771,187 @@ const JobPage = () => {
 
                     {/* 职位列表 */}
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-2">
-                        {jobs.map((job) => (
-                            // <Card
-                            //     key={job.id}
-                            //     className="bg-gradient-to-br from-gray-200 to-gray-600 border border-gray-700 rounded-2xl hover:border-cyan-500/50 transition-all duration-300 hover:-translate-y-1"
-                            // >
-                            <Card
-                                key={job.id}
-                                className="w-full rounded-2xl bg-gradient-to-br from-gray-200 via-gray-100 to-white dark:from-gray-600 dark:via-gray-900 dark:to-black hover:from-gray-300 hover:to-gray-100 dark:hover:from-gray-700 dark:hover:to-gray-900 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-gray-500/20">
-                                <CardBody className="p-5">
-                                    <div className="flex justify-between items-start mb-2">
-                                        <div>
-                                            <h3 className=" text-white mb-1">{job.name}</h3>
-                                            <p className="text-sm text-gray-400">{job.employer} · {job.city}</p>
+                        {jobs.length > 0 ? (
+                            jobs.map((job) => (
+                                <Card
+                                    key={job.id}
+                                    className="w-full rounded-2xl bg-gradient-to-br from-gray-200 via-gray-100 to-white dark:from-gray-600 dark:via-gray-900 dark:to-black hover:from-gray-300 hover:to-gray-100 dark:hover:from-gray-700 dark:hover:to-gray-900 transition-all duration-300 cursor-pointer shadow-lg hover:shadow-gray-500/20">
+                                    <CardBody className="p-5">
+                                        <div className="flex justify-between items-start mb-2">
+                                            <div>
+                                                <h3 className=" text-white mb-1">{job.name}</h3>
+                                                <p className="text-sm text-gray-400">{job.employer} · {job.city}</p>
+                                            </div>
+                                            <div
+                                                className="bg-gray-700 border-2 border-dashed rounded-xl w-12 h-12 flex items-center justify-center">
+                                                <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor"
+                                                     viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                          d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                                </svg>
+                                            </div>
+
                                         </div>
+
+                                        <div className="flex flex-wrap gap-2 mb-2">
+                                            <Chip
+                                                className="bg-gray-700/50 text-cyan-400 text-xs px-2 py-1 rounded-lg"
+                                                size="sm"
+                                            >
+                                                {job.seniority
+                                                    ? `${job.seniority}年以上`
+                                                    : "经验不限"}
+                                            </Chip>
+                                            <Chip
+                                                className="bg-gray-700/50 text-cyan-400 text-xs px-2 py-1 rounded-lg"
+                                                size="sm"
+                                            >
+                                                {job.education_requirement}
+                                            </Chip>
+                                            {job.major_requirement
+                                                .replace(/\d+/g, "")
+                                                .split("、")
+                                                .slice(0, 2)
+                                                .map((major, index) => (
+                                                    <Chip
+                                                        className="bg-gray-700/50 text-cyan-400 text-xs px-2 py-1 rounded-lg"
+                                                        size="sm"
+                                                        key={index}
+                                                    >
+                                                        {major
+                                                            .replace(/^[^：]*：/, "")
+                                                            .replace(/^[^：]*；/, "")
+                                                            .replace(/（[^）]*）/g, "")
+                                                            .replace(/^[^：]*：/, "")}
+                                                    </Chip>
+                                                ))}
+                                        </div>
+
+                                        <div className="flex justify-between items-center">
+                      <span
+                          className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
+                        {job.sponsor}
+                      </span>
+                                            <span className="text-gray-500 text-sm">{job.city}</span>
+                                        </div>
+                                    </CardBody>
+
+                                    <CardFooter className="px-5 pb-3">
+                                        <div className="flex gap-2 w-full">
+                                            <Tooltip content="收藏职位" placement="top" color="primary">
+                                                <Button
+                                                    isIconOnly
+                                                    className="bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-lg min-w-[40px]"
+                                                    radius="none"
+                                                    onPress={() => handleCollect(job.id)}
+                                                >
+                                                    <svg
+                                                        className={`w-5 h-5 ${collectedJobs.includes(job.id) ? 'fill-current' : ''}`}
+                                                        fill="none"
+                                                        stroke="currentColor"
+                                                        viewBox="0 0 24 24"
+                                                    >
+                                                        <path
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                            strokeWidth={2}
+                                                            d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
+                                                        />
+                                                    </svg>
+                                                </Button>
+                                            </Tooltip>
+
+                                            <Button
+                                                className="flex-1 bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl"
+                                                radius="none"
+                                                onPress={() => onWatchJobDetail(job.id)}
+                                            >
+                                                查看详情
+                                            </Button>
+                                        </div>
+                                    </CardFooter>
+
+                                </Card>
+                            ))
+                        ) : (
+                            <div className="col-span-full py-12">
+                                <div
+                                    className="max-w-md mx-auto text-center bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-2xl p-8 shadow-xl">
+                                    <div className="flex justify-center mb-6">
                                         <div
-                                            className="bg-gray-700 border-2 border-dashed rounded-xl w-12 h-12 flex items-center justify-center">
-                                            <svg className="w-6 h-6 text-gray-400" fill="none" stroke="currentColor"
+                                            className="bg-gradient-to-r from-gray-700 to-gray-800 border-2 border-gray-600 rounded-full w-20 h-20 flex items-center justify-center">
+                                            <svg className="w-10 h-10 text-yellow-400" fill="none" stroke="currentColor"
                                                  viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                                      d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                                      d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                             </svg>
                                         </div>
-
                                     </div>
+                                    <h3 className="text-xl font-bold text-white mb-3">暂无匹配职位</h3>
+                                    <p className="text-gray-400 mb-6">
+                                        根据您当前的筛选条件，未找到相关职位信息
+                                    </p>
 
-                                    <div className="flex flex-wrap gap-2 mb-2">
-                                        <Chip
-                                            className="bg-gray-700/50 text-cyan-400 text-xs px-2 py-1 rounded-lg"
-                                            size="sm"
-                                        >
-                                            {job.seniority
-                                                ? `${job.seniority}年以上`
-                                                : "经验不限"}
-                                        </Chip>
-                                        <Chip
-                                            className="bg-gray-700/50 text-cyan-400 text-xs px-2 py-1 rounded-lg"
-                                            size="sm"
-                                        >
-                                            {job.education_requirement}
-                                        </Chip>
-                                        {job.major_requirement
-                                            .replace(/\d+/g, "")
-                                            .split("、")
-                                            .slice(0, 2)
-                                            .map((major, index) => (
-                                                <Chip
-                                                    className="bg-gray-700/50 text-cyan-400 text-xs px-2 py-1 rounded-lg"
-                                                    size="sm"
-                                                    key={index}
-                                                >
-                                                    {major
-                                                        .replace(/^[^：]*：/, "")
-                                                        .replace(/^[^：]*；/, "")
-                                                        .replace(/（[^）]*）/g, "")
-                                                        .replace(/^[^：]*：/, "")}
-                                                </Chip>
-                                            ))}
-                                    </div>
-
-                                    <div className="flex justify-between items-center">
-                                      <span
-                                          className="text-lg font-bold bg-gradient-to-r from-cyan-400 to-purple-400 bg-clip-text text-transparent">
-                                        {job.sponsor}
-                                      </span>
-                                        <span className="text-gray-500 text-sm">{job.city}</span>
-                                    </div>
-                                </CardBody>
-
-                                <CardFooter className="px-5 pb-3">
-                                    <div className="flex gap-2 w-full">
-                                        <Tooltip content="收藏职位" placement="top" color="primary">
-                                            <Button
-                                                isIconOnly
-                                                className="bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-lg min-w-[40px]"
-                                                radius="none"
-                                                onPress={() => handleCollect(job.id)}
-                                            >
-                                                <svg
-                                                    className={`w-5 h-5 ${collectedJobs.includes(job.id) ? 'fill-current' : ''}`}
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    viewBox="0 0 24 24"
-                                                >
-                                                    <path
-                                                        strokeLinecap="round"
-                                                        strokeLinejoin="round"
-                                                        strokeWidth={2}
-                                                        d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                                                    />
+                                    <div
+                                        className="bg-gradient-to-r from-gray-700/50 to-gray-800/50 border border-gray-600 rounded-xl p-5 mb-6">
+                                        <h4 className="font-bold text-white flex items-center justify-center mb-3">
+                                            <svg className="w-5 h-5 text-yellow-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            建议尝试以下操作
+                                        </h4>
+                                        <ul className="space-y-2 text-gray-300 text-left">
+                                            <li className="flex items-start">
+                                                <svg className="w-5 h-5 text-green-500 mr-2 mt-0.5 flex-shrink-0"
+                                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                          d="M5 13l4 4L19 7"/>
                                                 </svg>
-                                            </Button>
-                                        </Tooltip>
-
-                                        {/*<Tooltip content="添加对比" placement="top" color="secondary">*/}
-                                        {/*    <Button*/}
-                                        {/*        isIconOnly*/}
-                                        {/*        className="bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-lg min-w-[40px]"*/}
-                                        {/*        radius="none"*/}
-                                        {/*        onPress={() => handleCompare(job.id)}*/}
-                                        {/*    >*/}
-                                        {/*        <svg*/}
-                                        {/*            className={`w-5 h-5 ${comparedJobs.includes(job.id) ? 'fill-current' : ''}`}*/}
-                                        {/*            fill="none"*/}
-                                        {/*            stroke="currentColor"*/}
-                                        {/*            viewBox="0 0 24 24"*/}
-                                        {/*        >*/}
-                                        {/*            <path*/}
-                                        {/*                strokeLinecap="round"*/}
-                                        {/*                strokeLinejoin="round"*/}
-                                        {/*                strokeWidth={2}*/}
-                                        {/*                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"*/}
-                                        {/*            />*/}
-                                        {/*        </svg>*/}
-                                        {/*    </Button>*/}
-                                        {/*</Tooltip>*/}
-
-                                        <Button
-                                            className="flex-1 bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl"
-                                            radius="none"
-                                            onPress={() => onWatchJobDetail(job.id)}
-                                        >
-                                            查看详情
-                                        </Button>
+                                                <span>减少筛选条件，扩大搜索范围</span>
+                                            </li>
+                                            <li className="flex items-start">
+                                                <svg className="w-5 h-5 text-green-500 mr-2 mt-0.5 flex-shrink-0"
+                                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                          d="M5 13l4 4L19 7"/>
+                                                </svg>
+                                                <span>更换城市或学历要求等条件</span>
+                                            </li>
+                                            <li className="flex items-start">
+                                                <svg className="w-5 h-5 text-green-500 mr-2 mt-0.5 flex-shrink-0"
+                                                     fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                          d="M5 13l4 4L19 7"/>
+                                                </svg>
+                                                <span>使用"我的专业可报"功能获取智能推荐</span>
+                                            </li>
+                                        </ul>
                                     </div>
-                                </CardFooter>
 
-                            </Card>
-                        ))}
+                                    <Button
+                                        onPress={() => {
+                                            // 清空所有筛选条件
+                                            setNameFilter("");
+                                            setCityFilter(undefined);
+                                            setEducationFilter(undefined);
+                                            setDegreeFilter(undefined);
+                                            setEmploymentStatusFilter("");
+                                            setWorkExperienceFilter(undefined);
+                                            setPoliticalStatusFilter(undefined);
+                                            setGrassrootsExperienceFilter("");
+                                            setProfessionalInterviewFilter("");
+                                        }}
+                                        className="bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl px-6 py-2 shadow-lg"
+                                    >
+                                        清空筛选条件
+                                    </Button>
+                                </div>
+                            </div>
+                        )}
                     </div>
+
 
                     {/* 分页 */}
                     <div className="flex justify-center -mb-3">
@@ -1098,6 +1175,28 @@ const JobPage = () => {
                     )}
                 </ModalContent>
             </Modal>
+            <Modal
+                isOpen={isMajorSearchLoading}
+                hideCloseButton
+                className="max-w-md mx-auto"
+            >
+                <ModalContent
+                    className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-2xl p-6">
+                    <ModalBody className="flex flex-col items-center justify-center py-8">
+                        <div className="mb-6">
+                            <div
+                                className="w-16 h-16 border-4 border-cyan-500 border-t-transparent rounded-full animate-spin"></div>
+                        </div>
+                        <h3 className="text-xl font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent mb-2">
+                            正在努力获取
+                        </h3>
+                        <p className="text-gray-400 text-center">
+                            根据您的专业智能匹配可报岗位中...
+                        </p>
+                    </ModalBody>
+                </ModalContent>
+            </Modal>
+
 
         </section>
     );

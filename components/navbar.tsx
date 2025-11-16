@@ -8,7 +8,7 @@ import {
     NavbarItem,
     NavbarMenuItem,
 } from "@heroui/navbar";
-import { useEffect, useState } from 'react';
+import React, {useEffect, useState, useCallback} from 'react';
 // import {Kbd} from "@heroui/kbd";
 import {Link} from "@heroui/link";
 // import {Input} from "@heroui/input";
@@ -43,6 +43,10 @@ export const Navbar = () => {
     const [isClient, setIsClient] = useState(false);
     const [isMounted, setIsMounted] = useState(false);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [copyStatus, setCopyStatus] = useState<'idle' | 'copied'>('idle');
+    const [showLoginModal, setShowLoginModal] = useState(false);
+    const {open_id} = getUserInfoSync();
+
 
     const openModal = () => {
         setIsModalOpen(true);
@@ -50,6 +54,16 @@ export const Navbar = () => {
 
     const closeModal = () => {
         setIsModalOpen(false);
+    };
+    const copyToClipboard = useCallback((text: string) => {
+        navigator.clipboard.writeText(text).then(() => {
+            setCopyStatus('copied');
+            setTimeout(() => setCopyStatus('idle'), 2000); // 2秒后重置状态
+        });
+    }, []);
+    const handleLogin = () => {
+        setShowLoginModal(false);
+        Router.push("/login");
     };
     useEffect(() => {
         setIsMounted(true);
@@ -61,6 +75,14 @@ export const Navbar = () => {
     }, []);
 
     const isLoggedIn = isClient && !!userInfo
+    const jumpTo = (file:string) => {
+        if (!open_id) {
+            // 未登录，显示登录弹窗
+            setShowLoginModal(true);
+            return;
+        }
+        Router.push(file);
+    };
 
     // const searchInput = (
     //     <Input
@@ -187,11 +209,23 @@ export const Navbar = () => {
                                     />
                                     <div className="flex-1">
                                         <p className="font-bold text-lg">
-                                            {userInfo.nick_name || userInfo.uuid?.slice(0, 8)}
+                                            {userInfo?.nick_name || "游客"}
                                         </p>
-                                        <p className="text-sm text-default-500">
-                                            {userInfo.phone_number ? userInfo.phone_number.replace(/(\d{3})\d{4}(\d{4})/, '$1****$2') : "此用户是游客"}
-                                        </p>
+                                        <div className="flex items-center gap-2 mt-1">
+                                            <p className="text-sm text-default-500 mb-0">
+                                                UID：{userInfo?.uuid}
+                                            </p>
+                                            <Button
+                                                size="sm"
+                                                variant="solid"
+                                                className="text-xs min-w-unit-12 h-unit-6"
+                                                onPress={() => copyToClipboard(userInfo.uuid)}
+                                                title="复制 UID"
+                                            >
+                                                {copyStatus === 'copied' ? '已复制' : '复制'}
+                                            </Button>
+                                        </div>
+
                                     </div>
                                     <Button
                                         isIconOnly
@@ -210,7 +244,7 @@ export const Navbar = () => {
 
                                 {/* 中部分：会员信息 */}
                                 <div className="p-4 border-b border-default-200">
-                                    {userInfo.member_level ? (
+                                    {userInfo?.member_level ? (
                                         <div
                                             className="bg-gradient-to-r from-amber-400 to-orange-500 rounded-xl p-4 text-white">
                                             <div className="flex justify-between items-center">
@@ -242,7 +276,7 @@ export const Navbar = () => {
                                 {/* 下部分：菜单选项 */}
                                 <div className="p-2 flex flex-col gap-1 border-b border-default-200">
                                     <Link
-                                        href="/profile"
+                                        onPress={()=>jumpTo('/profile')}
                                         className="text-sm py-2.5 px-3 hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 rounded-lg transition-all duration-300 flex items-center justify-between bg-gradient-to-r from-blue-400/10 to-purple-500/10"
                                     >
                                         <div className="flex items-center">
@@ -256,7 +290,7 @@ export const Navbar = () => {
                                         </svg>
                                     </Link>
                                     <Link
-                                        href="/collect"
+                                        onPress={()=>jumpTo('/collect')}
                                         className="text-sm py-2.5 px-3 hover:bg-gradient-to-r hover:from-blue-500 hover:to-purple-600 rounded-lg transition-all duration-300 flex items-center justify-between bg-gradient-to-r from-blue-400/10 to-purple-500/10"
                                     >
                                         <div className="flex items-center">
@@ -294,9 +328,9 @@ export const Navbar = () => {
                                         Router.push("/login");
                                     }}
                                 >
-                                    <div className="flex items-center">
-                                        <span>退出登录</span>
-                                    </div>
+                                    {/*<div className="flex items-center">*/}
+                                    {/*    <span>退出登录</span>*/}
+                                    {/*</div>*/}
                                 </Link>
                             </div>
                         </PopoverContent>
@@ -316,6 +350,46 @@ export const Navbar = () => {
                     <ModalContent>
                         <ModalHeader className="flex flex-col gap-1">扫码加入交流群</ModalHeader>
                         <ModalBody>
+                            <div className="max-w-5xl w-full px-4 mt-6">
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                                    <div className="rounded-xl overflow-hidden border border-default-200">
+                                        <Image
+                                            alt="可爱猫咪"
+                                            className="w-full object-cover"
+                                            src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=300&h=300"
+                                            width={100}
+                                            height={100}
+                                        />
+                                    </div>
+                                    <div className="rounded-xl overflow-hidden border border-default-200">
+                                        <Image
+                                            alt="聪明狗狗"
+                                            className="w-full object-cover"
+                                            src="https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&w=300&h=300"
+                                            width={100}
+                                            height={100}
+                                        />
+                                    </div>
+                                    <div className="rounded-xl overflow-hidden border border-default-200">
+                                        <Image
+                                            alt="优雅兔子"
+                                            className="w-full object-cover"
+                                            src="https://images.unsplash.com/photo-1526336024174-e58f5cdd8e13?auto=format&fit=crop&w=300&h=300"
+                                            width={100}
+                                            height={100}
+                                        />
+                                    </div>
+                                    <div className="rounded-xl overflow-hidden border border-default-200">
+                                        <Image
+                                            alt="机灵松鼠"
+                                            className="w-full object-cover"
+                                            src="https://images.unsplash.com/photo-1563281577-a7be47e20db9?auto=format&fit=crop&w=300&h=300"
+                                            width={100}
+                                            height={100}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
                             <div className="flex justify-center">
                                 <Image
                                     alt="交流群二维码"
@@ -358,6 +432,95 @@ export const Navbar = () => {
                     ))}
                 </div>
             </NavbarMenu>
+            <Modal
+                isOpen={showLoginModal}
+                onClose={() => setShowLoginModal(false)}
+                className="max-w-md mx-auto"
+            >
+                <ModalContent
+                    className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-2xl">
+                    {(onClose) => (
+                        <>
+                            <ModalHeader className="flex flex-col gap-1 text-center">
+                                <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+                                    欢迎使用青云选岗
+                                </h3>
+                                <p className="text-gray-400 text-sm mt-2">
+                                    登录后享受完整功能
+                                </p>
+                            </ModalHeader>
+                            <ModalBody>
+                                <div className="flex flex-col items-center py-4">
+                                    <div
+                                        className="bg-gradient-to-br from-cyan-500/20 to-purple-500/20 p-6 rounded-2xl mb-6">
+                                        <svg className="w-16 h-16 text-cyan-400 mx-auto" fill="none"
+                                             stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+                                                  d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                        </svg>
+                                    </div>
+                                    <p className="text-gray-300 text-center mb-2">
+                                        登录后可使用以下功能：
+                                    </p>
+                                    <ul className="space-y-3 w-full max-w-xs text-center">
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>职位收藏</span>
+                                        </li>
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>职位对比</span>
+                                        </li>
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>智能推荐</span>
+                                        </li>
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>专业匹配</span>
+                                        </li>
+                                    </ul>
+
+                                </div>
+                            </ModalBody>
+                            <ModalFooter className="flex flex-col gap-3">
+                                <Button
+                                    className="w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl py-3"
+                                    radius="none"
+                                    onPress={handleLogin}
+                                >
+                                    立即登录
+                                </Button>
+                                <Button
+                                    className="w-full bg-gray-700 hover:bg-gray-600 text-gray-300 font-medium rounded-xl py-3"
+                                    radius="none"
+                                    variant="flat"
+                                    onPress={onClose}
+                                >
+                                    稍后再说
+                                </Button>
+                            </ModalFooter>
+                        </>
+                    )}
+                </ModalContent>
+            </Modal>
         </HeroUINavbar>
+
     );
 };

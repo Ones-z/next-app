@@ -14,7 +14,7 @@ import {VipIcon} from "@/components/icons";
 const MembershipPage = () => {
     const [selectedPlan, setSelectedPlan] = useState('free');
     const [isModalOpen, setIsModalOpen] = useState(false);
-    const [selectedPlanId, setSelectedPlanId] = useState<string | null>(null);
+    const [selectedPlanId, setSelectedPlanId] = useState<string | null>("advanced");
     const userInfo = getUserInfoSync();
     const membershipPlans = [
         {
@@ -130,30 +130,32 @@ const MembershipPage = () => {
                                             <div className="flex flex-col ml-10">
                                                 <span
                                                     className="text-xl text-gray-500 line-through">原价¥ {(parseFloat(plan.price) * 1.2).toFixed(1)}</span>
-                                                <span className="text-xs text-green-400">立省 10元</span>
+                                                <span className="text-xs text-green-400">立省 {(parseFloat(plan.price) * 0.2).toFixed(1)}元</span>
                                             </div>
                                         )}
                                     </div>
                                 </div>
-
                                 <div className="mb-6">
                                     <Button
                                         onPress={() => {
                                             openMembershipModal(plan.id)
                                         }}
-                                        isDisabled={selectedPlan === plan.id || plan.id === 'free'}
+                                        isDisabled
                                         className={`w-full font-medium rounded-xl ${
                                             selectedPlan === plan.id
                                                 ? 'bg-gradient-to-r from-cyan-600 to-purple-600 text-white'
                                                 : plan.id === 'free'
                                                     ? 'bg-gray-700/50 text-gray-300 cursor-not-allowed'
-                                                    : 'bg-gradient-to-r from-purple-200 via-blue-400 to-red-400 text-white hover:from-purple-300 hover:via-blue-500 hover:to-red-500'
+                                                    : plan.id === 'advanced'
+                                                        ? 'bg-gradient-to-r from-purple-200 via-blue-400 to-red-400 text-white opacity-70 cursor-not-allowed'
+                                                        : 'bg-gradient-to-r from-purple-200 via-blue-400 to-red-400 text-white hover:from-purple-300 hover:via-blue-500 hover:to-red-500'
                                         }`}
                                         radius="none"
                                     >
-                                        {selectedPlan === plan.id ? '正在使用' : plan.id === 'free' ? '免费会员' : '立即开通'}
+                                        {selectedPlan === plan.id ? '正在使用' : plan.id === 'free' ? '免费会员' : plan.id === 'advanced' ? '当前等级' : '立即开通'}
                                     </Button>
                                 </div>
+
 
                                 <div className="border-t border-gray-700 pt-6"></div>
 

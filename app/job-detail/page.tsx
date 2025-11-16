@@ -20,7 +20,6 @@ const JobDetailPage = () => {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [isCollected, setIsCollected] = useState(false);
-    const [isCompared, setIsCompared] = useState(false);
     const [showLoginModal, setShowLoginModal] = useState(false);
 
     const userInfo = getUserInfoSync();
@@ -72,35 +71,6 @@ const JobDetailPage = () => {
                 addToast({
                     title: '提示',
                     description: isCollected ? '已取消收藏' : '收藏成功',
-                })
-            } else {
-                addToast({
-                    title: '提示',
-                    description: '操作失败',
-                })
-            }
-        } catch (err) {
-            addToast({
-                title: '提示',
-                description: '操作失败',
-            })
-            console.error(err);
-        }
-    };
-
-    const handleCompare = async () => {
-        if (!job || !userInfo?.uuid) return;
-
-        try {
-            const response = isCompared
-                ? await jobService.unCompareJob({job_id: job.id, uuid: userInfo.uuid})
-                : await jobService.compareJob({job_id: job.id, uuid: userInfo.uuid});
-
-            if (response.code === 0) {
-                setIsCompared(!isCompared);
-                addToast({
-                    title: '提示',
-                    description: isCompared ? '已移除对比' : '加入对比成功',
                 })
             } else {
                 addToast({
@@ -241,16 +211,6 @@ const JobDetailPage = () => {
                                 {isCollected ? '已收藏' : '收藏职位'}
                             </Button>
                             <Button
-                                color={isCompared ? "secondary" : "default"}
-                                variant="bordered"
-                                onPress={handleCompare}
-                                className="whitespace-nowrap"
-                            >
-                                <Icon icon={isCompared ? "mdi:compare" : "mdi:compare"} width="20" height="20"
-                                      className="mr-2"/>
-                                {isCompared ? '已对比' : '加入对比'}
-                            </Button>
-                            <Button
                                 color="default"
                                 variant="bordered"
                                 onPress={handleShare}
@@ -362,15 +322,6 @@ const JobDetailPage = () => {
                             <Icon icon={isCollected ? "mdi:heart" : "mdi:heart-outline"} width="20" height="20"
                                   className="mr-2"/>
                             {isCollected ? '已收藏' : '收藏'}
-                        </Button>
-                        <Button
-                            color={isCompared ? "secondary" : "default"}
-                            variant="bordered"
-                            onPress={handleCompare}
-                            className="flex-1"
-                        >
-                            <Icon icon="mdi:compare" width="20" height="20" className="mr-2"/>
-                            对比
                         </Button>
                     </div>
                 </div>

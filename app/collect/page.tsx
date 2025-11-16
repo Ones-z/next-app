@@ -105,7 +105,7 @@ export default function FavoritesAndComparePage() {
             {key: "sponsor", label: "主管单位", category: "基本信息"},
             {key: "employer", label: "用人单位", category: "基本信息"},
             {key: "city", label: "工作地点", category: "基本信息"},
-            {key: "category", label: "岗位类别", category: "基本信息"},
+            {key: "position_type", label: "岗位类别", category: "基本信息"},
             {key: "No", label: "岗位编号", category: "基本信息"},
 
             {key: "seniority", label: "经验要求", category: "任职要求"},
@@ -113,7 +113,7 @@ export default function FavoritesAndComparePage() {
             {key: "degree_requirement", label: "学位要求", category: "任职要求"},
             {key: "major_requirement", label: "专业要求", category: "任职要求"},
             {key: "political_status", label: "政治面貌", category: "任职要求"},
-            {key: "recruitment", label: "是否应届", category: "任职要求"},
+            {key: "recruitment_target", label: "是否应届", category: "任职要求"},
             {key: "age_limit", label: "年龄上限", category: "任职要求"},
             {key: "residency_requirement", label: "户籍要求", category: "任职要求"},
 

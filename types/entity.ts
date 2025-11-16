@@ -100,6 +100,8 @@ export interface JobFilter {
     recruitment_target?: string;
     order_by?: string;
     sort_order?: string;
+    need_professional_interview: string;
+    grassroots_experience: string;
 }
 
 export interface JobCollect {
@@ -216,4 +218,15 @@ export interface Event {
     event_name: string;
     properties: Record<string, string>;
     platform: string;
+}
+
+
+export interface Advisor {
+    id: number;
+    name: string;
+    score: number;
+    employer: string;
+    sponsor: string;
+    major_requirement: string;
+    notes: string;
 }

@@ -10,8 +10,9 @@ import {Listbox, ListboxItem} from "@heroui/listbox";
 import {CollectIcon, CompareIcon} from "@/components/icons";
 import {Image} from "@heroui/image";
 import {getUserInfoSync} from "@/store/userStore";
-import type {Recruitment} from "@/types/entity";
+import type {Recruitment, Advisor} from "@/types/entity";
 import userService from "@/service/userService";
+import advisorService from "@/service/advisorService";
 import {useRouter} from 'next/navigation';
 import {addToast, ToastProvider} from '@heroui/toast';
 import {Modal, ModalContent, ModalHeader, ModalBody, ModalFooter} from '@heroui/modal';
@@ -19,16 +20,6 @@ import {Icon} from '@iconify/react';
 import {Checkbox} from '@heroui/checkbox';
 import {Input} from "@heroui/input";
 import {Tooltip} from "@heroui/tooltip";
-
-interface Job {
-    id: number;
-    name: string;
-    score: number;
-    employer: string;
-    sponsor: string;
-    major_requirement: string;
-    notes: string;
-}
 
 interface PreferenceForm {
     city: string;
@@ -51,12 +42,13 @@ const AnnouncementPage = () => {
     const [current, setCurrent] = useState(1);
     const {uuid, open_id, profile_finished, preference} = getUserInfoSync();
     const [selectedTab, setSelectedTab] = useState('announcement'); // 默认选中公告栏
-    const [recommendations, setRecommendations] = useState<Job[]>([]);
+    const [recommendations, setRecommendations] = useState<Advisor[]>([]);
     const [showReport, setShowReport] = useState(false);
     const [showUpgradeModal, setShowUpgradeModal] = useState(false);
     const [reportCount, setReportCount] = useState(0);
     const [collectedJobs, setCollectedJobs] = useState<number[]>([]);
-    const [comparedJobs, setComparedJobs] = useState<number[]>([]);
+    const [showLoginModal, setShowLoginModal] = useState(false);
+
 
     const onSetSelectedTab = (key: any) => {
         setSelectedTab(key)
@@ -74,6 +66,11 @@ const AnnouncementPage = () => {
         }
     };
     const handleWatchJobs = async (id: number) => {
+        if (!open_id) {
+            // 未登录，显示登录弹窗
+            setShowLoginModal(true);
+            return;
+        }
         Router.push(`/job?id=${id}`);
     };
     const handleSearch = async (
@@ -109,44 +106,17 @@ const AnnouncementPage = () => {
         //     setShowUpgradeModal(true);
         //     return;
         // }
+        if (!open_id) {
+            // 未登录，显示登录弹窗
+            setShowLoginModal(true);
+            return;
+        }
         setLoading(true);
 
         try {
             // 模拟API调用
-            await new Promise(resolve => setTimeout(resolve, 1500));
-
-            // 模拟返回的数据
-            const mockData: Job[] = [
-                {
-                    id: 23689,
-                    name: "一级主办及以下（十二）",
-                    score: 4.05,
-                    employer: "国家税务总局上海市徐汇区税务局",
-                    sponsor: "国家税务总局上海市税务局",
-                    major_requirement: "经济学类、财政学类、金融学类、经济与贸易类、管理科学与工程类、工商管理类、公共管理类、图书情报与档案管理类、电子商务类",
-                    notes: "在本单位最低服务年限为5年，本单位不提供宿舍"
-                },
-                {
-                    id: 23698,
-                    name: "一级主办及以下（六）",
-                    score: 4.05,
-                    employer: "国家税务总局上海市长宁区税务局",
-                    sponsor: "国家税务总局上海市税务局",
-                    major_requirement: "经济学类、财政学类、金融学类、经济与贸易类、管理科学与工程类、工商管理类、公共管理类、图书情报与档案管理类、电子商务类",
-                    notes: "在本单位最低服务年限为5年，本单位不提供宿舍"
-                },
-                {
-                    id: 23681,
-                    name: "一级主办及以下（四）",
-                    score: 3.65,
-                    employer: "国家税务总局上海市徐汇区税务局",
-                    sponsor: "国家税务总局上海市税务局",
-                    major_requirement: "经济学类、财政学类、金融学类、经济与贸易类、管理科学与工程类、工商管理类、公共管理类、图书情报与档案管理类、电子商务类",
-                    notes: "2026届高校毕业生，女性，在本单位最低服务年限为5年，本单位不提供宿舍"
-                }
-            ];
-
-            setRecommendations(mockData);
+            const res = await advisorService.queryAdvisors({uuid, city: form.city, recruitment_id: 17})
+            setRecommendations(res.data);
             setShowReport(true);
 
             // 更新报告计数
@@ -176,48 +146,12 @@ const AnnouncementPage = () => {
         setShowReport(false);
     };
 
-    const handleCompare = async (jobId: number) => {
-        const isCompared = comparedJobs.includes(jobId);
-        if (isCompared) {
-            // 取消对比
-            const res = await jobService.unCompareJob({uuid, job_id: jobId});
-            if (res.code === 0) {
-                addToast(
-                    {
-                        title: '提示',
-                        description: '取消对比成功',
-                    }
-                )
-                setComparedJobs((prev) => prev.filter((id) => id !== jobId));
-            } else {
-                addToast(
-                    {
-                        title: '提示',
-                        description: '取消对比失败',
-                    }
-                )
-            }
-        } else {
-            const res = await jobService.compareJob({uuid, job_id: jobId});
-            if (res.code === 0) {
-                addToast(
-                    {
-                        title: '提示',
-                        description: '对比成功',
-                    }
-                )
-            } else {
-                addToast(
-                    {
-                        title: '提示',
-                        description: '对比失败',
-                    }
-                )
-            }
-        }
-    };
-
     const handleCollect = async (jobId: number) => {
+        if (!open_id) {
+            // 未登录，显示登录弹窗
+            setShowLoginModal(true);
+            return;
+        }
         const isCollected = collectedJobs.includes(jobId);
         if (isCollected) {
             // 取消收藏
@@ -272,16 +206,21 @@ const AnnouncementPage = () => {
                 const collectedIds = collectRes.data.map((job) => job.id);
                 setCollectedJobs(collectedIds);
             }
-
-            // 获取对比的职位
-            const compareRes = await jobService.getCompareJobs(uuid);
-            if (compareRes.code === 0) {
-                const comparedIds = compareRes.data.map((job) => job.id);
-                setComparedJobs(comparedIds);
-            }
         } catch (error) {
             console.error("获取用户职位状态失败:", error);
         }
+    };
+    const jumpCollect =()=>{
+        if (!open_id) {
+            // 未登录，显示登录弹窗
+            setShowLoginModal(true);
+            return;
+        }
+        Router.push("/collect");
+    }
+    const handleLogin = () => {
+        setShowLoginModal(false);
+        Router.push("/login");
     };
     useEffect(() => {
         const count = localStorage.getItem('recommendReportCount') || '0';
@@ -491,7 +430,7 @@ const AnnouncementPage = () => {
                                             radius="lg"
                                             size="sm"
                                             variant="flat"
-                                            onPress={() => Router.push("/collect")}
+                                            onPress={jumpCollect}
                                         >
                                             点击收藏
                                         </Button>
@@ -516,7 +455,7 @@ const AnnouncementPage = () => {
                                             radius="lg"
                                             size="sm"
                                             variant="flat"
-                                            onPress={() => Router.push("/collect")}
+                                            onPress={jumpCollect}
                                         >
                                             点击对比
                                         </Button>
@@ -595,7 +534,7 @@ const AnnouncementPage = () => {
                                                                     招聘人数: {item.headcounts}人
                                                                 </p>
                                                                 <p className="text-sm bg-gradient-to-r from-yellow-900 to-orange-300 bg-clip-text text-transparent">
-                                                                    浏览量: {item.view_count}
+                                                                    浏览量: {item.view_count | 1000}
                                                                 </p>
                                                             </div>
                                                         </div>
@@ -687,16 +626,59 @@ const AnnouncementPage = () => {
                                                     <label className="block text-purple-200 font-medium mb-2">
                                                         意向城市 <span className="text-red-500">*</span>
                                                     </label>
-                                                    <Input
-                                                        placeholder="请输入意向城市"
-                                                        value={form.city}
-                                                        onChange={(e) => handleInputChange('city', e.target.value)}
-
+                                                    <Select
+                                                        aria-label="意向城市"
+                                                        placeholder="请选择意向城市"
+                                                        selectedKeys={form.city ? [form.city] : []}
+                                                        onSelectionChange={(keys) => {
+                                                            const selectedCity = Array.from(keys)[0] as string;
+                                                            handleInputChange('city', selectedCity || '');
+                                                        }}
+                                                        classNames={{
+                                                            trigger: "px-3 py-2 rounded-xl bg-gray-800 text-gray-300 border border-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500",
+                                                            listbox: "bg-gray-800",
+                                                            listboxWrapper: "bg-gray-800",
+                                                            innerWrapper: "text-gray-300",
+                                                        }}
                                                         startContent={
                                                             <Icon icon="mdi:map-marker" width="20" height="20"
                                                                   className="text-yellow-400"/>
                                                         }
-                                                    />
+                                                    >
+                                                        <SelectItem key="北京"
+                                                                    classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                                            北京
+                                                        </SelectItem>
+                                                        <SelectItem key="上海"
+                                                                    classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                                            上海
+                                                        </SelectItem>
+                                                        <SelectItem key="广州"
+                                                                    classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                                            广州
+                                                        </SelectItem>
+                                                        <SelectItem key="深圳"
+                                                                    classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                                            深圳
+                                                        </SelectItem>
+                                                        <SelectItem key="杭州"
+                                                                    classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                                            杭州
+                                                        </SelectItem>
+                                                        <SelectItem key="南京"
+                                                                    classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                                            南京
+                                                        </SelectItem>
+                                                        <SelectItem key="成都"
+                                                                    classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                                            成都
+                                                        </SelectItem>
+                                                        <SelectItem key="武汉"
+                                                                    classNames={{base: "text-gray-300 hover:bg-gray-700"}}>
+                                                            武汉
+                                                        </SelectItem>
+                                                    </Select>
+
                                                 </div>
 
                                                 {/* 意愿选择 */}
@@ -753,11 +735,33 @@ const AnnouncementPage = () => {
                                                     startContent={loading ? null :
                                                         <Icon icon="mdi:file-chart" width="24" height="24"/>}
                                                 >
-                                                    {loading ? "正在生成报告..." : "一键生成推荐报告"}
+                                                    {loading ? "正在生成报告，预计30秒左右..." : "一键生成推荐报告"}
                                                 </Button>
 
                                                 {/* 会员提示 */}
-                                                {!membershipLevel && (
+                                                {membershipLevel ? (
+                                                    <div
+                                                        className="bg-gradient-to-r from-gray-700 to-gray-900 border border-gray-600 rounded-xl p-5">
+                                                        <div className="flex items-start">
+                                                            <Icon icon="mdi:crown" width="24" height="24"
+                                                                  className="text-yellow-500 mr-2 mt-0.5"/>
+                                                            <div>
+                                                                <h3 className="font-bold text-white">VIP高级会员专享</h3>
+                                                                <p className="text-gray-400 text-sm mt-1">
+                                                                    当前会员等级享有无限次生成推荐报告权限
+                                                                </p>
+                                                                <div className="mt-3 flex items-center">
+                                                                    <span
+                                                                        className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gradient-to-r from-blue-500 to-indigo-600 text-white">
+                                                                        <Icon icon="mdi:infinity" width="16" height="16"
+                                                                              className="mr-1"/>
+                                                                        无限次数
+                                                                    </span>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                ) : (
                                                     <div
                                                         className="bg-gradient-to-r from-gray-700 to-gray-900 border border-gray-600 rounded-xl p-5">
                                                         <div className="flex items-start">
@@ -782,6 +786,7 @@ const AnnouncementPage = () => {
                                                         </div>
                                                     </div>
                                                 )}
+
                                             </div>
                                         </CardBody>
                                     </Card>
@@ -813,89 +818,135 @@ const AnnouncementPage = () => {
 
                                             <CardBody className="px-6 py-6">
                                                 <div className="space-y-7">
-                                                    {recommendations.map((job, index) => (
-                                                        <div
-                                                            key={job.id}
-                                                            className="border border-gray-700 rounded-2xl p-6 hover:border-blue-500/70 transition-all duration-500 bg-gradient-to-br from-gray-800 via-gray-900 to-gray-800/90 shadow-xl hover:shadow-2xl hover:shadow-blue-500/10"
-                                                        >
-                                                            <div className="flex justify-between items-start">
-                                                                <div className="flex-1">
+                                                    {recommendations.length > 0 ? (
+                                                        recommendations.map((job, index) => (
+                                                            <div
+                                                                key={job.id}
+                                                                className="border border-gray-700 rounded-2xl p-6 hover:border-blue-500/70 transition-all duration-500 bg-gradient-to-br from-gray-800 via-gray-900 to-gray-800/90 shadow-xl hover:shadow-2xl hover:shadow-blue-500/10"
+                                                            >
+                                                                <div className="flex justify-between items-start">
+                                                                    <div className="flex-1">
+                                                                        <div
+                                                                            className="flex flex-col md:flex-row md:items-center gap-3">
+                                                                            <h3 className="text-xl font-bold text-white">{job.name}</h3>
+                                                                            <span
+                                                                                className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white text-xs font-bold px-3 py-1 rounded-full w-fit">
+              匹配度: {job.score.toFixed(1)}
+            </span>
+                                                                        </div>
+                                                                        <div className="mt-3 space-y-2">
+                                                                            <p className="text-gray-300 font-medium">{job.employer}</p>
+                                                                            <p className="text-gray-400 text-sm">{job.sponsor}</p>
+                                                                        </div>
+                                                                    </div>
                                                                     <div
-                                                                        className="flex flex-col md:flex-row md:items-center gap-3">
-                                                                        <h3 className="text-xl font-bold text-white">{job.name}</h3>
+                                                                        className="bg-gradient-to-r from-blue-900/50 to-indigo-900/50 border border-blue-700/30 rounded-full w-12 h-12 flex items-center justify-center ml-4">
                                                                         <span
-                                                                            className="bg-gradient-to-r from-blue-600 to-indigo-700 text-white text-xs font-bold px-3 py-1 rounded-full w-fit">
-                                匹配度: {job.score.toFixed(1)}
-                            </span>
-                                                                    </div>
-                                                                    <div className="mt-3 space-y-2">
-                                                                        <p className="text-gray-300 font-medium">{job.employer}</p>
-                                                                        <p className="text-gray-400 text-sm">{job.sponsor}</p>
+                                                                            className="text-blue-300 font-bold text-lg">#{index + 1}</span>
                                                                     </div>
                                                                 </div>
-                                                                <div
-                                                                    className="bg-gradient-to-r from-blue-900/50 to-indigo-900/50 border border-blue-700/30 rounded-full w-12 h-12 flex items-center justify-center ml-4">
-                                                        <span
-                                                            className="text-blue-300 font-bold text-lg">#{index + 1}</span>
-                                                                </div>
-                                                            </div>
 
-                                                            <div className="mt-6 pt-6 border-t border-gray-700">
-                                                                <h4 className="font-bold text-white flex items-center">
-                                                                    <Icon icon="mdi:book-education" width="20"
-                                                                          height="20"
-                                                                          className="mr-2 text-blue-500"/>
-                                                                    专业要求
-                                                                </h4>
-                                                                <p className="text-gray-300 mt-3 bg-gradient-to-r from-gray-800/50 to-gray-900/50 border border-gray-700 rounded-lg p-4">
-                                                                    {job.major_requirement}
-                                                                </p>
-                                                            </div>
-
-                                                            {job.notes && (
-                                                                <div className="mt-5 pt-5 border-t border-gray-700">
+                                                                <div className="mt-6 pt-6 border-t border-gray-700">
                                                                     <h4 className="font-bold text-white flex items-center">
-                                                                        <Icon icon="mdi:information" width="20"
+                                                                        <Icon icon="mdi:book-education" width="20"
                                                                               height="20"
-                                                                              className="mr-2 text-yellow-500"/>
-                                                                        重要提醒
+                                                                              className="mr-2 text-blue-500"/>
+                                                                        专业要求
                                                                     </h4>
-                                                                    <div
-                                                                        className="mt-3 bg-gradient-to-r from-red-900/20 to-orange-900/20 border-l-4 border-red-500 rounded-r-lg p-4">
-                                                                        <p className="text-red-300">{job.notes}</p>
-                                                                    </div>
+                                                                    <p className="text-gray-300 mt-3 bg-gradient-to-r from-gray-800/50 to-gray-900/50 border border-gray-700 rounded-lg p-4">
+                                                                        {job.major_requirement}
+                                                                    </p>
                                                                 </div>
-                                                            )}
 
-                                                            <div className="mt-6 flex flex-wrap gap-3">
-                                                                <Button
-                                                                    className="bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-medium rounded-lg shadow-lg"
-                                                                    startContent={<Icon icon="mdi:heart-outline"
-                                                                                        width="20"
-                                                                                        height="20"/>}
-                                                                    onPress={() => handleCollect(job.id)}
-                                                                >
-                                                                    收藏岗位
-                                                                </Button>
-                                                                <Button
-                                                                    className="bg-gradient-to-r from-cyan-600 to-purple-700 hover:from-cyan-700 hover:to-purple-800 text-white font-medium rounded-lg shadow-lg"
-                                                                    startContent={<Icon icon="mdi:compare" width="20"
-                                                                                        height="20"/>}
-                                                                    onPress={() => handleCompare(job.id)}
-                                                                >
-                                                                    加入对比
-                                                                </Button>
-                                                                <Button
-                                                                    className="bg-gradient-to-r from-purple-600 to-red-500 hover:from-purple-700 hover:to-red-600 text-white font-medium rounded-lg shadow-lg"
-                                                                    startContent={<Icon icon="mdi:eye" width="20"
-                                                                                        height="20"/>}
-                                                                    onPress={() => handleWatchJobs(job.id)}
-                                                                >
-                                                                    查看详情
-                                                                </Button>
+                                                                {job.notes && (
+                                                                    <div className="mt-5 pt-5 border-t border-gray-700">
+                                                                        <h4 className="font-bold text-white flex items-center">
+                                                                            <Icon icon="mdi:information" width="20"
+                                                                                  height="20"
+                                                                                  className="mr-2 text-yellow-500"/>
+                                                                            重要提醒
+                                                                        </h4>
+                                                                        <div
+                                                                            className="mt-3 bg-gradient-to-r from-red-900/20 to-orange-900/20 border-l-4 border-red-500 rounded-r-lg p-4">
+                                                                            <p className="text-red-300">{job.notes}</p>
+                                                                        </div>
+                                                                    </div>
+                                                                )}
+
+                                                                <div className="mt-6 flex flex-wrap gap-3">
+                                                                    <Button
+                                                                        className="bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-medium rounded-lg shadow-lg"
+                                                                        startContent={<Icon icon="mdi:heart-outline"
+                                                                                            width="20" height="20"/>}
+                                                                        onPress={() => handleCollect(job.id)}
+                                                                    >
+                                                                        收藏岗位
+                                                                    </Button>
+                                                                    <Button
+                                                                        className="bg-gradient-to-r from-purple-600 to-red-500 hover:from-purple-700 hover:to-red-600 text-white font-medium rounded-lg shadow-lg"
+                                                                        startContent={<Icon icon="mdi:eye" width="20"
+                                                                                            height="20"/>}
+                                                                        onPress={() => handleWatchJobs(job.id)}
+                                                                    >
+                                                                        查看详情
+                                                                    </Button>
+                                                                </div>
                                                             </div>
+                                                        ))
+                                                    ) : showReport ? (
+                                                        <div
+                                                            className="border border-gray-700 rounded-2xl p-8 bg-gradient-to-br from-gray-800 via-gray-900 to-gray-800/90 shadow-xl text-center">
+                                                            <div className="flex justify-center mb-6">
+                                                                <div
+                                                                    className="bg-gradient-to-r from-gray-700 to-gray-800 border-2 border-gray-600 rounded-full w-24 h-24 flex items-center justify-center">
+                                                                    <Icon icon="mdi:file-remove" width="48" height="48"
+                                                                          className="text-yellow-400"/>
+                                                                </div>
+                                                            </div>
+                                                            <h3 className="text-2xl font-bold text-white mb-3">暂无匹配岗位</h3>
+                                                            <p className="text-gray-400 mb-6 max-w-2xl mx-auto">
+                                                                根据您选择的意向城市"{form.city}"，我们暂时没有找到与您专业背景匹配的岗位。
+                                                            </p>
+
+                                                            <div
+                                                                className="bg-gradient-to-r from-gray-700/50 to-gray-800/50 border border-gray-600 rounded-xl p-6 mb-8">
+                                                                <h4 className="font-bold text-white flex items-center justify-center mb-4">
+                                                                    <Icon icon="mdi:lightbulb-on" width="24" height="24"
+                                                                          className="mr-2 text-yellow-500"/>
+                                                                    建议尝试以下方法
+                                                                </h4>
+                                                                <ul className="space-y-3 text-gray-300 text-left max-w-md mx-auto">
+                                                                    <li className="flex items-start">
+                                                                        <Icon icon="mdi:check-circle" width="20"
+                                                                              height="20"
+                                                                              className="text-green-500 mr-2 mt-0.5 flex-shrink-0"/>
+                                                                        <span>更换其他意向城市，扩大选择范围</span>
+                                                                    </li>
+                                                                    <li className="flex items-start">
+                                                                        <Icon icon="mdi:check-circle" width="20"
+                                                                              height="20"
+                                                                              className="text-green-500 mr-2 mt-0.5 flex-shrink-0"/>
+                                                                        <span>调整选岗偏好，如异地办公意愿</span>
+                                                                    </li>
+                                                                    <li className="flex items-start">
+                                                                        <Icon icon="mdi:check-circle" width="20"
+                                                                              height="20"
+                                                                              className="text-green-500 mr-2 mt-0.5 flex-shrink-0"/>
+                                                                        <span>完善个人资料中的专业信息</span>
+                                                                    </li>
+                                                                </ul>
+                                                            </div>
+
+                                                            <Button
+                                                                onPress={resetForm}
+                                                                className="bg-gradient-to-r from-purple-600 to-indigo-700 hover:from-purple-700 hover:to-indigo-800 text-white font-medium rounded-xl px-8 py-3 shadow-lg"
+                                                                startContent={<Icon icon="mdi:refresh" width="20"
+                                                                                    height="20"/>}
+                                                            >
+                                                                重新选择城市
+                                                            </Button>
                                                         </div>
-                                                    ))}
+                                                    ) : null}
 
                                                     <div
                                                         className="bg-gradient-to-br from-gray-800 via-gray-900 to-gray-800/90 rounded-2xl p-6 border border-gray-700 shadow-xl">
@@ -1022,6 +1073,94 @@ const AnnouncementPage = () => {
                 </Tab>
 
             </Tabs>
+            <Modal
+                isOpen={showLoginModal}
+                onClose={() => setShowLoginModal(false)}
+                className="max-w-md mx-auto"
+            >
+                <ModalContent
+                    className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-2xl">
+                    {(onClose) => (
+                        <>
+                            <ModalHeader className="flex flex-col gap-1 text-center">
+                                <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+                                    欢迎使用青云选岗
+                                </h3>
+                                <p className="text-gray-400 text-sm mt-2">
+                                    登录后享受完整功能
+                                </p>
+                            </ModalHeader>
+                            <ModalBody>
+                                <div className="flex flex-col items-center py-4">
+                                    <div
+                                        className="bg-gradient-to-br from-cyan-500/20 to-purple-500/20 p-6 rounded-2xl mb-6">
+                                        <svg className="w-16 h-16 text-cyan-400 mx-auto" fill="none"
+                                             stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+                                                  d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                                        </svg>
+                                    </div>
+                                    <p className="text-gray-300 text-center mb-2">
+                                        登录后可使用以下功能：
+                                    </p>
+                                    <ul className="space-y-3 w-full max-w-xs text-center">
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>职位收藏</span>
+                                        </li>
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>职位对比</span>
+                                        </li>
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>智能推荐</span>
+                                        </li>
+                                        <li className="flex items-center justify-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M5 13l4 4L19 7"/>
+                                            </svg>
+                                            <span>专业匹配</span>
+                                        </li>
+                                    </ul>
+
+                                </div>
+                            </ModalBody>
+                            <ModalFooter className="flex flex-col gap-3">
+                                <Button
+                                    className="w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl py-3"
+                                    radius="none"
+                                    onPress={handleLogin}
+                                >
+                                    立即登录
+                                </Button>
+                                <Button
+                                    className="w-full bg-gray-700 hover:bg-gray-600 text-gray-300 font-medium rounded-xl py-3"
+                                    radius="none"
+                                    variant="flat"
+                                    onPress={onClose}
+                                >
+                                    稍后再说
+                                </Button>
+                            </ModalFooter>
+                        </>
+                    )}
+                </ModalContent>
+            </Modal>
         </section>
     );
 };
