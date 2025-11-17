@@ -31,44 +31,32 @@ export const siteConfig = {
     ],
     navMenuItems: [
         {
+            label: "首页",
+            href: "/",
+        },
+        {
+            label: "公告选岗",
+            href: "/announcement",
+        },
+        {
+            label: "使用指南",
+            href: "/help",
+        },
+        {
+            label: "关于青云",
+            href: "/about",
+        },
+        {
             label: "会员中心",
             href: "/pricing",
         },
         {
-            label: "登录",
-            href: "/login",
-        },
-        {
-            label: "收藏",
+            label: "收藏与对比",
             href: "/collect",
         },
         {
-            label: "对比",
-            href: "/compare",
-        },
-        {
-            label: "个人资料",
+            label: "账号信息",
             href: "/profile",
-        },
-        {
-            label: "授权",
-            href: "/callback",
-        },
-        {
-            label: "考试公告",
-            href: "/announcement",
-        },
-        {
-            label: "AI分析工具",
-            href: "/tools",
-        },
-        {
-            label: "帮助中心",
-            href: "/help",
-        },
-        {
-            label: "关于我们",
-            href: "/about",
         },
     ],
     links: {

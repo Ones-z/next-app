@@ -341,10 +341,10 @@ export const Navbar = () => {
             </NavbarContent>
 
             <NavbarContent className="sm:hidden basis-1 pl-4" justify="end">
-                <Link isExternal aria-label="Github" href={siteConfig.links.github}>
-                    <GithubIcon className="text-default-500"/>
-                </Link>
-                <ThemeSwitch/>
+                {/*<Link isExternal aria-label="Github" href={siteConfig.links.github}>*/}
+                {/*    <GithubIcon className="text-default-500"/>*/}
+                {/*</Link>*/}
+                {/*<ThemeSwitch/>*/}
                 <NavbarMenuToggle/>
                 <Modal isOpen={isModalOpen} onClose={closeModal} size="lg">
                     <ModalContent>
@@ -423,7 +423,7 @@ export const Navbar = () => {
                                             ? "danger"
                                             : "foreground"
                                 }
-                                href="#"
+                                href={item.href}
                                 size="lg"
                             >
                                 {item.label}

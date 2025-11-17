@@ -48,33 +48,26 @@ const AnnouncementPage = () => {
     const [reportCount, setReportCount] = useState(0);
     const [collectedJobs, setCollectedJobs] = useState<number[]>([]);
     const [showLoginModal, setShowLoginModal] = useState(false);
+    const [showProfileModal, setShowProfileModal] = useState(false);
 
 
     const onSetSelectedTab = (key: any) => {
-        setSelectedTab(key)
-        if(key==="smart-selection"){
-            if (!open_id){
-                addToast({
-                    title: '请先登录',
-                    description: '请先登录，才能查看推荐',
-                    color: 'danger'
-                });
-                Router.push('/login');
+        if (key === 'smart-selection') {
+            if (!profile_finished) {
+                setShowProfileModal(true)
                 return;
             }
-
         }
+        setSelectedTab(key)
     }
-    const onChangeRecommend=()=>{
-        if(!profile_finished){
-            addToast({
-                title: '请先完善个人信息',
-                description: '请先完善个人信息，才能查看推荐',
-                color: 'danger'
-            });
-            setTimeout(()=>{
-                Router.push('/profile');
-            },3000)
+    const onChangeRecommend = () => {
+        if (!open_id) {
+            // 未登录，显示登录弹窗
+            setShowLoginModal(true);
+            return;
+        }
+        if (!profile_finished) {
+            setShowProfileModal(true)
             return;
         }
         setSelectedTab("smart-selection")
@@ -92,11 +85,6 @@ const AnnouncementPage = () => {
         }
     };
     const handleWatchJobs = async (id: number) => {
-        if (!open_id) {
-            // 未登录，显示登录弹窗
-            setShowLoginModal(true);
-            return;
-        }
         Router.push(`/job?id=${id}`);
     };
     const handleWatchJobDetail = async (id: number) => {
@@ -262,6 +250,10 @@ const AnnouncementPage = () => {
     const handleLogin = () => {
         setShowLoginModal(false);
         Router.push("/login");
+    };
+    const handleCompleteProfile = () => {
+        setShowProfileModal(false);
+        Router.push("/profile");
     };
     useEffect(() => {
         const count = localStorage.getItem('recommendReportCount') || '0';
@@ -526,7 +518,7 @@ const AnnouncementPage = () => {
                                             radius="lg"
                                             size="sm"
                                             variant="flat"
-                                            onPress={onChangeRecommend }
+                                            onPress={onChangeRecommend}
                                         >
                                             立即享用一键推荐
                                         </Button>
@@ -1207,6 +1199,124 @@ const AnnouncementPage = () => {
                                     稍后再说
                                 </Button>
                             </ModalFooter>
+                        </>
+                    )}
+                </ModalContent>
+            </Modal>
+            <Modal
+                isOpen={showProfileModal}
+                onClose={() => setShowProfileModal(false)}
+                className="max-w-md mx-auto"
+            >
+                <ModalContent
+                    className="bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 rounded-2xl">
+                    {(onClose) => (
+                        <>
+                            <ModalHeader className="flex flex-col gap-1 text-center">
+                                <h3 className="text-2xl font-bold">
+                                    <span>🎯 </span>
+                                    <span
+                                        className=" bg-gradient-to-r from-cyan-400 to-purple-500 bg-clip-text text-transparent">
+                                    让推荐更懂你
+                                </span>
+                                </h3>
+                                <p className="text-gray-400 text-sm mt-2">
+                                    补充个人资料，解锁专属岗位匹配与分析服务
+                                </p>
+                            </ModalHeader>
+                            <ModalBody>
+                                <div className="flex flex-col items-center py-4">
+                                    <div
+                                        className="bg-gradient-to-br from-cyan-500/20 to-purple-500/20 p-6 rounded-2xl mb-6">
+                                        <svg className="w-16 h-16 text-cyan-400 mx-auto" fill="none"
+                                             stroke="currentColor" viewBox="0 0 24 24">
+                                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
+                                                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                        </svg>
+                                    </div>
+                                    <div
+                                        className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 text-start mb-4">
+                                        <p className="text-lg font-medium mb-2">
+                                            为你量身定制的职位推荐正在等待！
+                                        </p>
+                                        <p className="text-sm text-gray-400">
+                                            完善资料后将立即获得以下专属功能：
+                                        </p>
+                                    </div>
+
+                                    <ul className="space-y-3 w-full max-w-xs">
+                                        <li className="flex items-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            🔍 智能匹配最适合你的岗位
+                                        </li>
+                                        <li className="flex items-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            🎓 自动筛选“你的专业可报”职位
+                                        </li>
+                                        <li className="flex items-center text-gray-400">
+                                            <svg className="w-5 h-5 text-cyan-500 mr-2" fill="none"
+                                                 stroke="currentColor" viewBox="0 0 24 24">
+                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                                      d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                            </svg>
+                                            📊 获取个性化求职分析报告
+                                        </li>
+                                    </ul>
+                                    <div
+                                        className="text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500 text-center mt-10 font-bold">
+                                        只需1分钟，开启更高效的求职体验！
+                                    </div>
+
+                                </div>
+                            </ModalBody>
+                            <ModalFooter className="flex flex-col gap-3">
+                                {/* 进度条部分 */}
+                                <div className="w-full">
+                                    <div className="flex justify-between items-center mb-1">
+                                        <span className="text-sm text-gray-400">资料完善进度</span>
+                                        <span
+                                            className="text-sm font-bold text-transparent bg-clip-text bg-gradient-to-r from-red-500 to-orange-500">
+                                            30%
+                                        </span>
+                                    </div>
+                                    <div className="w-full bg-gray-700 rounded-full h-2">
+                                        <div
+                                            className="bg-gradient-to-r from-red-500 to-orange-500 h-2 rounded-full transition-all duration-500 ease-out"
+                                            style={{width: '30%'}}
+                                        ></div>
+                                    </div>
+                                    <div className="mt-1 text-right">
+                                        <span className="text-xs text-red-400 font-bold animate-pulse">
+                                            ⏰ 仅需1分钟，但价值巨大！
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <Button
+                                    className="w-full bg-gradient-to-r from-cyan-600 to-purple-600 hover:from-cyan-500 hover:to-purple-500 text-white font-medium rounded-xl py-3"
+                                    radius="none"
+                                    onPress={handleCompleteProfile}
+                                >
+                                    立即完善
+                                </Button>
+                                <Button
+                                    className="w-full bg-gray-700 hover:bg-gray-600 text-gray-300 font-medium rounded-xl py-3"
+                                    radius="none"
+                                    variant="flat"
+                                    onPress={onClose}
+                                >
+                                    跳过，稍后再说
+                                </Button>
+                            </ModalFooter>
+
                         </>
                     )}
                 </ModalContent>

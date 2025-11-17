@@ -72,7 +72,6 @@ const MembershipPage = () => {
                 {/* 页面标题 */}
                 <div className="text-center mb-10">
                     <h1 className="text-3xl md:text-4xl font-bold mb-4">
-                        <span>🎯 </span>
                         <span
                             className="bg-gradient-to-r from-yellow-200 via-orange-200 to-pink-300 bg-clip-text text-transparent">
                         选择专属会员方案

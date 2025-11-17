@@ -26,7 +26,6 @@ export default function Home() {
             {/* Hero Section */}
             <div className="text-center max-w-4xl ">
                 <h1 className="text-4xl md:text-6xl font-bold mb-6">
-                    <span>🎯 </span>
                     <span
                         className="bg-gradient-to-r from-blue-600 via-purple-500 to-cyan-400 bg-clip-text text-transparent">
                     青云选岗

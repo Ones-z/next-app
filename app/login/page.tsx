@@ -77,11 +77,12 @@ const LoginPage = () => {
                 setLoginStatus("success");
                 clearInterval(interval);
                 setUserInfo(res.data);
-                Router.refresh() ;
                 // 登录成功后的跳转逻辑
                 setTimeout(() => {
-                    Router.push("/announcement");
-                }, 5000);
+                    // Router.push("/announcement");
+                    // window.location.reload();
+                    window.location.href="/announcement";
+                }, 3000);
             }
         }, 1000);
 
